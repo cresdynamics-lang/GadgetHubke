@@ -39,7 +39,7 @@ const TITLES: Record<string, string> = {
 
 function fromPrice(...texts: string[]): string {
   for (const t of texts) {
-    const m = /from (KES [\d,]+)/i.exec(t);
+    const m = /from (KES \d[\d,]*\d)/i.exec(t);
     if (m) return m[1];
   }
   return "";

@@ -29,7 +29,9 @@ const liveFrom = Math.min(...liveModels.map((m) => m.fromKes));
 const hub = {
   ...hubDefault,
   models: liveModels,
-  metaDescription: `Compare every ${hubDefault.name} model at Gadget Hub Nairobi. KES ${liveFrom.toLocaleString("en-KE")}. Pay in full or Lipa Mdogo Mdogo.`,
+  // Live "from" price in the title and description (the defaults use catalogue prices).
+  title: `iPhone ${hubDefault.family} Series Price in Kenya: from KES ${liveFrom.toLocaleString("en-KE")}`,
+  metaDescription: `Every iPhone ${hubDefault.family} model and its price in Nairobi, from KES ${liveFrom.toLocaleString("en-KE")}. Sealed with a 1-year warranty${hubDefault.family < 18 ? " or Ex-UK" : ""}. Pay in full or with Lipa Mdogo Mdogo.`,
 };
 const pageUrl = new URL(`/iphone/${hub.slug}`, site.url).href;
 const jsonLd = buildSeriesHubJsonLd({
