@@ -44,6 +44,15 @@ export const site = {
     years: 1,
     note: "New devices include a 1-year warranty. Keep your GadgetHub invoice for support.",
   },
+  /** Google Maps: directions to the shop and the embedded map (no API key needed). */
+  maps: {
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent("Gadget Hub, Norwich Union House, Nairobi"),
+    embedUrl: "https://www.google.com/maps?q=" + encodeURIComponent("Norwich Union House, Nairobi") + "&z=17&output=embed",
+  },
+  /** Google Business Profile: leave a review. */
+  googleReviewUrl: "https://g.page/r/CSpHMnWulIJpEBM/review",
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61580617706515",
     instagram: "https://www.instagram.com/gadgethub.ke/",

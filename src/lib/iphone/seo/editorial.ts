@@ -1432,15 +1432,42 @@ const pm16 = pro16({
   link: { href: "/iphone/iphone-16-pro", text: "See the compact iPhone 16 Pro" },
 });
 
+/**
+ * Questions people search in Kenya for current iPhones: buying on credit, and importing
+ * versus buying locally. Added to the iPhone 17 and 18 pages.
+ */
+function kenyaBuyingFaq(name: string): (c: EditorialCtx) => SeoFaq[] {
+  return (c) => {
+    const s = c.storages[0];
+    const price = s ? c.price(s) : 0;
+    const plan = price > 0 ? plan6(price) : null;
+    return [
+      {
+        question: `Can I buy the ${name} on credit in Kenya?`,
+        answer: `Yes. GadgetHub runs its own Lipa Mdogo Mdogo plan, with no bank or telco loan: pay a 40% deposit, take the phone home, and clear the balance over 1 to 6 months.${plan && s ? ` For the ${s} model that is ${kes(plan.depositKes)} today and about ${kes(plan.monthlyKes)} a month over 6 months.` : ""} Apply on the Lipa Mdogo Mdogo page or on WhatsApp.`,
+      },
+      {
+        question: `Is it cheaper to import the ${name} or buy it in Kenya?`,
+        answer: `Importing usually costs more than the US price suggests: add shipping, import duty and taxes at the border, plus the risk of a locked or US-only model and no local warranty. At GadgetHub the price you see includes VAT, the phone is sealed with a 1-year warranty and the serial number on your invoice, and you can collect it the same day in Nairobi CBD.`,
+      },
+    ];
+  };
+}
+
+function withKenyaFaq(e: ModelEditorial, name: string): ModelEditorial {
+  const extra = kenyaBuyingFaq(name);
+  return { ...e, faq: (c) => [...e.faq(c), ...extra(c)] };
+}
+
 export const iphoneEditorial: Record<string, ModelEditorial> = {
   "iphone-16": i16,
   "iphone-16-pro": pro16m,
   "iphone-16-pro-max": pm16,
-  "iphone-17": i17,
-  "iphone-17-pro": pro17,
-  "iphone-17-pro-max": pm17,
-  "iphone-18-pro-max": proMax,
-  "iphone-18-pro": pro,
+  "iphone-17": withKenyaFaq(i17, "iPhone 17"),
+  "iphone-17-pro": withKenyaFaq(pro17, "iPhone 17 Pro"),
+  "iphone-17-pro-max": withKenyaFaq(pm17, "iPhone 17 Pro Max"),
+  "iphone-18-pro-max": withKenyaFaq(proMax, "iPhone 18 Pro Max"),
+  "iphone-18-pro": withKenyaFaq(pro, "iPhone 18 Pro"),
   "iphone-duo": duo,
 };
 

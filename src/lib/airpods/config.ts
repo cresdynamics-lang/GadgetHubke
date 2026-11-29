@@ -50,7 +50,7 @@ export const airpodsConfig = {
     "Apple, AirPods and the Apple logo are trademarks of Apple Inc. Product images belong to Apple and are used here for a design mock-up. Live use needs permission.",
 
   medicalHonesty:
-    "AirPods hearing features are not a substitute for a clinical hearing test or hearing aid prescription. See a hearing professional for any concern. Availability depends on country and software; the owner must confirm availability in Kenya.",
+    "AirPods hearing features are not a substitute for a clinical hearing test or hearing aid prescription. See a hearing professional for any concern. Availability depends on country and software; ask us about availability in Kenya.",
 
   /**
    * Apple-published ANC ratio claims only. Do not invent bars.
@@ -63,7 +63,7 @@ export const airpodsConfig = {
       ratio: 2,
       source: "Apple AirPods Pro 3 marketing (approx. up to 2×)",
       date: "2025",
-      note: "Illustration only - confirm exact published claim before launch.",
+      note: "Apple's published claim.",
     },
   ] as const,
 

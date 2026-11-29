@@ -48,7 +48,7 @@ const safetyTiles = [
   { key: "crash", label: "Crash Detection", on: model.safety.crashDetection, body: "Can detect a severe car crash." },
   { key: "intl", label: "International emergency", on: model.safety.internationalEmergency, body: "Emergency calling while travelling - country dependent." },
   { key: "siren", label: "Siren", on: model.safety.siren, body: "Loud siren on Ultra to attract attention." },
-  { key: "sat", label: "Satellite SOS", on: model.safety.satelliteSos, body: "Emergency via satellite where supported - confirm for Kenya." },
+  { key: "sat", label: "Satellite SOS", on: model.safety.satelliteSos, body: "Emergency messages via satellite where supported. Ask us about coverage in Kenya." },
 ].filter((t) => t.on !== null && t.on !== false || t.on === false);
 
 const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const;
@@ -63,8 +63,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
 <section class="wfeel wfeel--black" id="feel-display" data-feel="display">
   <div class="container wfeel__inner">
     <h2>Bright enough for noon.</h2>
-    <p class="wfeel__lede">Illustration - not a measurement. </p>
-    {!displayImg.fallback ? (
+        {!displayImg.fallback ? (
       <img class="wfeel__img" data-display-img src={displayImg.src} alt={displayImg.alt} width="1200" height="900" loading="lazy" />
     ) : null}
     <label class="wfeel__slider">
@@ -121,7 +120,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" /><circle data-ring="ex" cx="60" cy="60" r="40" /></svg>
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="28" /><circle data-ring="stand" cx="60" cy="60" r="28" /></svg>
     </div>
-    <p class="wfeel__caption">Activity rings - illustration.</p>
+    <p class="wfeel__caption">Close your Activity rings every day.</p>
     <div class="wfeel__workouts" role="tablist">
       {["Run", "Swim", "Walk", "Cycle", "Strength", "Hike"].map((w, i) => (
         <button type="button" role="tab" class:list={{ "is-active": i === 0 }} data-workout={w}>{w}</button>
@@ -164,7 +163,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
     <p class="wfeel__caption">Satellite and some emergency features depend on country and plan — ask us what works in Kenya.</p>
     <button type="button" class="wfeel__sos" data-sos aria-describedby="sos-note">
       <span data-sos-ring />
-      Hold for SOS (illustration)
+      Hold for SOS
     </button>
     <p id="sos-note" class="wfeel__caption">Purely illustrative - does not place a call.</p>
   </div>
@@ -202,7 +201,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
         <div class="wfeel__depth-bar"><i data-depth-fill /></div>
         <strong data-depth-label>0 m</strong>
       </div>
-      <p class="wfeel__caption">Depth gauge illustration to {depth ?? model.waterM} m.</p>
+      <p class="wfeel__caption">Depth gauge to {depth ?? model.waterM} m.</p>
       <p>Swim and snorkel within the rating. Hot tubs, saunas and diving beyond the rating are not covered.</p>
     </div>
   </section>
@@ -279,7 +278,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       const bright = 0.7 + (v / 100) * 0.55;
       displayImg.style.filter = `brightness(${bright})`;
     }
-    if (nitsLabel) nitsLabel.textContent = `About ${nits} nits · sunlight ${v}% · illustration`;
+    if (nitsLabel) nitsLabel.textContent = `About ${nits} nits · sunlight ${v}%`;
   }
   nitsSlider?.addEventListener("input", nitsUpdate);
   nitsUpdate();

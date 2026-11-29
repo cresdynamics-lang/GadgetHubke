@@ -2,7 +2,7 @@
 export type TradeInQuestion = { id: string; label: string; options: readonly string[] };
 
 /** What a customer can trade in. */
-export const TRADE_IN_TYPES = ["iPhone", "Samsung", "iPad", "Mac"] as const;
+export const TRADE_IN_TYPES = ["iPhone", "Samsung", "Google Pixel", "iPad", "Mac"] as const;
 
 /** The device a customer wants must be a phone, a Mac or an iPad. */
 export const TRADE_IN_SKIP_GROUPS = ["Accessories", "Watch", "AirPods", "TV & Home"] as const;

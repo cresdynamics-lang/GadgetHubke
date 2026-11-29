@@ -201,7 +201,8 @@ const tvListed = await tvHomeListed();
 
   function normalizePhone(raw) {
     let q = raw.toLowerCase().trim().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
-    q = q.replace(/\bi\s*phone\b/g, "iphone").replace(/\b(ipone|iphon|ifone|aifon)\b/g, "iphone");
+    q = q.replace(/\bi\s*phone\b/g, "iphone").replace(/\b(ipone|iphon|ifone|aifon|iphonr|iphne|iphoen|ihpone|iphome)\b/g, "iphone");
+    q = q.replace(/\b(1[1-9])(?=[a-z])/g, "$1 ");
     q = q.replace(/iphone(\d)/g, "iphone $1").replace(/(\d)pro\b/g, "$1 pro").replace(/promax\b/g, "pro max");
     q = q.replace(/(\d)plus\b/g, "$1 plus").replace(/(\d)mini\b/g, "$1 mini").replace(/(\d+)\s*gb\b/g, "$1gb");
     return fixVocab(q, PHONE_VOCAB).replace(/\s+/g, " ").trim();
@@ -290,7 +291,7 @@ const tvListed = await tvHomeListed();
     if (looksTvHome(raw)) return false;
     return (
       /\bairpods\b/.test(q) ||
-      /\bearbuds\b/.test(q) ||
+      /\b(earbuds?|earbud|earpods?|earphones?|headphones?|buds|soundcore|jbl|oraimo)\b/.test(q) ||
       (/\bpro\b/.test(q) && /\b(anc|noise|tips)\b/.test(q)) ||
       (/\bmax\b/.test(q) && !/\bpro\s*max\b/.test(q)) ||
       /\bairpods\s*[2345]\b/.test(q)
@@ -600,6 +601,37 @@ const tvListed = await tvHomeListed();
     return { hits, future, top: hits[0] || null, topScore: scored[0]?.score || 0 };
   }
 
+  /** Phones we do not sell: answer with trade-in (Samsung, Pixel) or "Apple only" (others). */
+  const OTHER_BRANDS = [
+    { key: "samsung", label: "Samsung", tradeIn: "Samsung", words: ["samsung", "galaxy"] },
+    { key: "pixel", label: "Google Pixel", tradeIn: "Google Pixel", words: ["pixel", "google"] },
+    { key: "tecno", label: "Tecno", words: ["tecno", "techno", "spark", "camon"] },
+    { key: "infinix", label: "Infinix", words: ["infinix", "infnix"] },
+    { key: "itel", label: "itel", words: ["itel"] },
+    { key: "honor", label: "Honor", words: ["honor", "honour"] },
+    { key: "huawei", label: "Huawei", words: ["huawei"] },
+    { key: "xiaomi", label: "Xiaomi", words: ["xiaomi", "redmi", "poco"] },
+    { key: "oppo", label: "Oppo", words: ["oppo"] },
+    { key: "vivo", label: "Vivo", words: ["vivo"] },
+    { key: "oneplus", label: "OnePlus", words: ["oneplus"] },
+    { key: "nokia", label: "Nokia", words: ["nokia"] },
+  ];
+  function otherBrand(raw) {
+    const tokens = raw.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((t) => t.length >= 3);
+    for (const t of tokens) {
+      for (const b of OTHER_BRANDS) {
+        for (const w of b.words) {
+          // Typing in progress ("sams"), or one letter off ("samsng").
+          if (w.startsWith(t) || t.startsWith(w) || (t.length >= 4 && editDistance1(t, w.slice(0, t.length)))) {
+            if (t.length < 4 && b.key !== "samsung") continue;
+            return b;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   function search(query) {
     const preferAccessories = looksAccessories(query);
     const preferTvHome = looksTvHome(query);
@@ -681,6 +713,50 @@ const tvListed = await tvHomeListed();
         return;
       }
       popular.hidden = true;
+      const brand = otherBrand(q);
+      if (brand && !/\b(iphone|ipad|mac|macbook|airpods|watch)\b/i.test(q)) {
+        const phones = searchPhones("iphone");
+        empty.hidden = true;
+        results.hidden = false;
+        if (listLabel) listLabel.textContent = "Switch to iPhone";
+        if (futureEl) {
+          futureEl.hidden = false;
+          const tradeHref = "/trade-in" + String.fromCharCode(63) + "brand=" + encodeURIComponent(brand.tradeIn || "");
+          const waText = brand.tradeIn
+            ? `Hi Gadget Hub, I have a ${brand.label} phone. How much can I get for it as a trade-in towards an iPhone?`
+            : `Hi Gadget Hub, I searched for ${brand.label}. Which iPhone would you recommend?`;
+          futureEl.innerHTML = brand.tradeIn
+            ? `<p><strong>We sell Apple only, but we take your ${brand.label} as a trade-in.</strong> Bring your ${brand.label} and pay only the difference for a new or Ex-UK iPhone. Quote on WhatsApp, final offer after a quick check in our shop.</p>
+               <div class="site-search__brand-actions">
+                 <a class="btn btn--primary btn--sm" href="${brand.tradeIn ? tradeHref : "/trade-in"}">Get a trade-in quote</a>
+                 <a class="btn btn--secondary btn--sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waPhone}?text=${encodeURIComponent(waText)}">Ask on WhatsApp</a>
+               </div>`
+            : `<p><strong>We sell Apple only.</strong> ${brand.label} phones are not in the shop, and we take trade-ins on iPhone, Samsung and Google Pixel. Here are the iPhones most people switch to, with Lipa Mdogo Mdogo available.</p>
+               <div class="site-search__brand-actions">
+                 <a class="btn btn--secondary btn--sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waPhone}?text=${encodeURIComponent(waText)}">Ask on WhatsApp</a>
+               </div>`;
+        }
+        const seenNames = new Set();
+        const switchHits = phones.hits.filter((h) => !seenNames.has(h.name) && seenNames.add(h.name));
+        list.innerHTML = switchHits.slice(0, 4).map((hit) => `
+          <li>
+            <a class="site-search__hit" href="${hit.href}">
+              <span class="site-search__thumb"><img src="${hit.imageSrc}" alt="" width="56" height="56" loading="lazy" /></span>
+              <span class="site-search__meta">
+                <span class="site-search__name">${hit.name}</span>
+                <span class="site-search__sub">In stock</span>
+              </span>
+              <span class="site-search__price">KES ${hit.priceKes.toLocaleString("en-KE")}</span>
+            </a>
+          </li>`).join("");
+        if (accWrap) accWrap.hidden = true;
+        if (services) services.innerHTML = `<li><a href="/trade-in">Trade-in</a></li><li><a href="/lipa-mdogo-mdogo">Lipa Mdogo Mdogo</a></li>`;
+        window.clearTimeout(window.__ghSearchTimer);
+        window.__ghSearchTimer = window.setTimeout(() => {
+          window.ghTrack?.("search", { search_term: q, search_results: 0, search_redirect: "trade_in_" + brand.key });
+        }, 1200);
+        return;
+      }
       const { hits, future, top, mode } = search(q);
       // Tag Manager: one search event once typing pauses, not one per key.
       window.clearTimeout(window.__ghSearchTimer);
@@ -935,6 +1011,12 @@ const tvListed = await tvHomeListed();
   .site-search__name { display: block; font-weight: 600; font-size: var(--text-sm); }
   .site-search__sub { font-size: 0.7rem; color: var(--color-stock, #34c759); }
   .site-search__price { font-size: var(--text-sm); white-space: nowrap; }
+  .site-search__future :global(.site-search__brand-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
   .site-search__future {
     margin-bottom: 1rem; padding: 0.85rem; border-radius: 0.75rem;
     background: var(--color-stage); font-size: var(--text-sm);

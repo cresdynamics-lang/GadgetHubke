@@ -21,11 +21,12 @@ import {
   homeCategoryRows,
 } from "../lib/home";
 import { livePricedCatalog } from "../lib/pricing/live";
-import { liveDealItems, liveHomeCategoryRows } from "../lib/home-live";
+import { heroOffers, liveDealItems, liveHomeCategoryRows } from "../lib/home-live";
 
 const catalog = await livePricedCatalog();
 const newIn = liveDealItems(homeNewIn, catalog);
 const categoryRows = liveHomeCategoryRows(homeCategoryRows, catalog);
+const offers = heroOffers(catalog);
 ---
 
 <BaseLayout
@@ -39,13 +40,15 @@ const categoryRows = liveHomeCategoryRows(homeCategoryRows, catalog);
     eyebrow="Gadget Hub, Apple Shop in Nairobi: iPhone, MacBook & iPad Prices in Kenya"
     title="Some People Buy Phones,"
     titleLine="Some Come At Gadget Hub"
-    lede="Your New iPhone is here, Come, Have the Feeling."
-    primaryHref="/shop"
-    primaryLabel="Shop Apple"
+    lede="Apple Authorised Reseller opposite the Hilton, Nairobi CBD. New with a 1-year warranty, or Ex-UK. Pay in full, or Lipa Mdogo Mdogo from a 40% deposit."
+    offers={offers}
+    primaryHref="/iphone"
+    primaryLabel="Shop iPhone"
     secondaryHref="/trade-in"
-    secondaryLabel="Trade-in"
-    tertiaryHref="/lipa-mdogo-mdogo"
-    tertiaryLabel="Lipa Mdogo Mdogo"
+    secondaryLabel="Trade in your phone"
+    tertiaryHref=""
+    tertiaryLabel=""
+    proof="Pick up today in the shop, or delivery across Kenya · Trade in iPhone, Samsung or Google Pixel"
   />
 
   <CategoryStrip />

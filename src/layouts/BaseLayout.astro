@@ -113,6 +113,16 @@ const hideFloatWhatsApp = path === "/contact";
         var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!a) return;
         var href = a.getAttribute('href') || '';
+        // Directions and review taps: local-visit signals for Google Ads and GA4.
+        if (a.hasAttribute('data-directions')) {
+          gtag('event', 'get_directions', { page_path: location.pathname });
+          window.ghTrack('get_directions', { page_path: location.pathname });
+          return;
+        }
+        if (a.hasAttribute('data-review-link')) {
+          gtag('event', 'review_click', { page_path: location.pathname });
+          return;
+        }
         var method = /wa\.me|whatsapp\.com/i.test(href) ? 'whatsapp' : /^tel:/i.test(href) ? 'phone' : /^mailto:/i.test(href) ? 'email' : '';
         if (!method) return;
         // Google tag events (GA4 via the Tag Manager Google tag; Google Ads imports them as conversions).

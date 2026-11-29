@@ -210,7 +210,7 @@ export function macBuyingNotes(model: MacModel): { title: string; body: string }
     },
     {
       title: "Age and support",
-      body: `${model.chip} (${model.year}). Check Apple’s list for current macOS support - we do not invent update promises.`,
+      body: `${model.chip} (${model.year}). Apple keeps Macs on new macOS versions for years and publishes the supported list each year.`,
     },
     {
       title: "Condition and seal",

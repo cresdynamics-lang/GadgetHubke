@@ -9,6 +9,7 @@ import BackButton from "../../components/BackButton.astro";
 import TrackProductView from "../../components/TrackProductView.astro";
 import IpadStage from "../../components/ipad/IpadStage.astro";
 import IpadFeel from "../../components/ipad/IpadFeel.astro";
+import { ipadStory, modelFaq } from "../../lib/device-story";
 import IpadLipaCalc from "../../components/ipad/IpadLipaCalc.astro";
 import IpadTradeIn from "../../components/ipad/IpadTradeIn.astro";
 import ProductReviews from "../../components/ProductReviews.astro";
@@ -93,11 +94,12 @@ const firstExact = exactPrices[exactKey(defaultStorage, defaultCellular)] ?? exa
 if (firstExact != null) price.kes = firstExact;
 const lipa = lipaMonthly(price.kes);
 const notes = ipadBuyingNotes(model);
-const faq = ipadFaq();
+const faq = modelFaq(model.id, ipadFaq());
 const fitsList = accessoriesForIpad(model).filter((a) => a.category !== "cross");
 // "Compare with" shows only products on sale, at the same live from-price as the menu.
 const related = await relatedAtLivePrices(relatedIpadModels(model, ipadModels).filter((m) => isListedIpadModel(m.id)));
 const thickness = ipadConfig.thicknessMm[model.thicknessKey];
+const story = ipadStory(model, thickness);
 const pencils = pencilCatalog().filter((a) => fits(model, a));
 const keyboards = keyboardCatalog().filter((a) => fits(model, a));
 const siblings = ipadModels.filter(
@@ -160,7 +162,7 @@ const wa = whatsappUrl(
           </div>
           {
             model.overviewOnly ? (
-              <p class="ipdp__note">Full colour store shots coming soon - showing Apple’s colour overview. Colour names below as text.</p>
+              <p class="ipdp__note">Photo shows Apple's colour line-up. Choose your colour below.</p>
             ) : null
           }
           {model.checkFinalSpecs ? (
@@ -324,8 +326,8 @@ const wa = whatsappUrl(
     </div>
 
     <section class="container ipdp__block" id="feel-thin" data-feel="thin">
-      <h2>Thin enough to forget.</h2>
-      <p>About {thickness} mm. confirm before launch. {model.weightG} g Wi-Fi.</p>
+      <h2>{story.thin.h}</h2>
+      <p>{story.thin.p}</p>
       {
         (() => {
           const side = getIpadImage(model.id, colour, "design", model.name);
@@ -338,8 +340,8 @@ const wa = whatsappUrl(
 
     <section class="ipdp__feel-black" id="feel-display" data-feel="display">
       <div class="container">
-        <h2>The screen is the reason.</h2>
-        <p class="ipdp__muted">Illustration - not a measurement.</p>
+        <h2>{story.display.h}</h2>
+        <p class="ipdp__muted">{story.display.p}</p>
         {
           (() => {
             const d = getIpadImage(model.id, colour, "display", model.name);
@@ -363,8 +365,8 @@ const wa = whatsappUrl(
     </section>
 
     <section class="container ipdp__block" id="feel-pencil" data-feel="pencil">
-      <h2>Draw something.</h2>
-      <p>Simple canvas - try the Pencil feel with mouse or finger.</p>
+      <h2>{story.pencil.h}</h2>
+      <p>{story.pencil.p}</p>
       <div class="ipdp__canvas-wrap">
         <canvas data-draw-canvas width="900" height="520" aria-label="Drawing canvas"></canvas>
         <div class="ipdp__canvas-tools">

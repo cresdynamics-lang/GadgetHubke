@@ -21,7 +21,7 @@ const payload = JSON.stringify(tradeInQuestions.map((q) => ({ id: q.id, label: q
 
 <BaseLayout
   title="Trade-In - GadgetHub"
-  description="Trade in your iPhone, Samsung, iPad or Mac for the device you want at Gadget Hub Nairobi. Tell us both devices and get your quote on WhatsApp."
+  description="Trade in your iPhone, Samsung, Google Pixel, iPad or Mac for the device you want at Gadget Hub Nairobi. Tell us both devices and get your quote on WhatsApp."
 >
   <section class="tradein container">
     <header class="tradein__intro">
@@ -30,7 +30,7 @@ const payload = JSON.stringify(tradeInQuestions.map((q) => ({ id: q.id, label: q
       <p class="tradein__lede">
         Tell us the device you want and the device you have, then send it to us on
         WhatsApp. We reply with your quote. We accept <strong>iPhone</strong>,
-        <strong>Samsung</strong>, <strong>iPad</strong> and <strong>Mac</strong>, and the final
+        <strong>Samsung</strong>, <strong>Google Pixel</strong>, <strong>iPad</strong> and <strong>Mac</strong>, and the final
         offer is confirmed after we inspect it at {site.address}.
       </p>
     </header>
@@ -147,7 +147,7 @@ const payload = JSON.stringify(tradeInQuestions.map((q) => ({ id: q.id, label: q
       <aside class="tradein__aside">
         <h2>Good to know</h2>
         <ul>
-          <li>iPhone, Samsung, iPad and Mac only - other brands are not accepted</li>
+          <li>iPhone, Samsung, Google Pixel, iPad and Mac only - other brands are not accepted</li>
           <li>Credit goes toward the device you choose, New or Ex-UK</li>
           <li>Pay any balance by M-Pesa, cash or Lipa Mdogo Mdogo</li>
           <li>Devices with iCloud/Google lock or unclear ownership may be declined</li>
@@ -176,9 +176,17 @@ const payload = JSON.stringify(tradeInQuestions.map((q) => ({ id: q.id, label: q
   const modelExamples: Record<string, string> = {
     iPhone: "e.g. iPhone 13 Pro 256GB",
     Samsung: "e.g. Galaxy S23 256GB",
+    "Google Pixel": "e.g. Pixel 8 Pro 256GB",
     iPad: "e.g. iPad Air 11-inch M2 128GB",
     Mac: "e.g. MacBook Air M2 256GB",
   };
+
+  // Arriving from search ("Samsung", "Pixel"): preselect that type.
+  const askedBrand = new URLSearchParams(location.search).get("brand");
+  if (brandEl && askedBrand && [...brandEl.options].some((o) => o.value === askedBrand)) {
+    brandEl.value = askedBrand;
+    queueMicrotask(() => brandEl.dispatchEvent(new Event("change")));
+  }
 
   // Suggest iPhone names only for an iPhone, and show an example that fits the type.
   brandEl?.addEventListener("change", () => {

@@ -6,7 +6,6 @@ const waHref = whatsappUrl("Hi GadgetHub - I'd like to visit the store.");
 const mapsQuery = encodeURIComponent(
   `${site.address}, Nairobi, Kenya`,
 );
-const mapsHref = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 const mapsEmbed = `https://www.google.com/maps?q=${mapsQuery}&output=embed`;
 ---
 
@@ -60,8 +59,13 @@ const mapsEmbed = `https://www.google.com/maps?q=${mapsQuery}&output=embed`;
           <a class="btn btn--secondary" href={telUrl()}>Call</a>
         </li>
         <li>
-          <a class="btn btn--secondary" href={mapsHref} target="_blank" rel="noopener noreferrer">
-            Open in Maps
+          <a class="btn btn--secondary" href={site.maps.directionsUrl} target="_blank" rel="noopener noreferrer" data-directions>
+            Get directions
+          </a>
+        </li>
+        <li>
+          <a class="btn btn--secondary" href={site.googleReviewUrl} target="_blank" rel="noopener noreferrer" data-review-link>
+            Review us on Google
           </a>
         </li>
       </ul>

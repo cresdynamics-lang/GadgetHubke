@@ -131,7 +131,17 @@ const columns = [
             <a class="site-footer__link" href={`mailto:${site.email}`}>{site.email}</a>
           </li>
           <li>
-            <a class="site-footer__link" href="/locations">{site.address}</a>
+            <a class="site-footer__link" href="/locations">{site.address}, {site.landmark}</a>
+          </li>
+          <li>
+            <a class="site-footer__link site-footer__link--strong" href={site.maps.directionsUrl} target="_blank" rel="noopener noreferrer" data-directions>
+              Get directions
+            </a>
+          </li>
+          <li>
+            <a class="site-footer__link" href={site.googleReviewUrl} target="_blank" rel="noopener noreferrer" data-review-link>
+              Review us on Google ★★★★★
+            </a>
           </li>
           <li>
             <span class="site-footer__hours">{site.hours.short}</span>

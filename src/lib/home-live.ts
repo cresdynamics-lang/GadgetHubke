@@ -4,7 +4,7 @@
  */
 import type { DealItem, HomeCategoryRow } from "./home";
 import type { PricedProduct } from "./pricing/live";
-import { isListedForSale, listedFromKes } from "./listing-offers.ts";
+import { isListedForSale, listedFromKes, listedVariantPrices } from "./listing-offers.ts";
 
 export function isListed(product: PricedProduct | undefined): product is PricedProduct {
   return Boolean(product && isListedForSale(product));
@@ -163,4 +163,24 @@ export function liveHomeCategoryRows(rows: HomeCategoryRow[], catalog: PricedPro
   return rows
     .map((row) => ({ ...row, items: liveDealItems(row.items, catalog) }))
     .filter((row) => row.items.length > 0);
+}
+
+/** Live "from" prices for the homepage first screen: newest flagship, best-value Ex-UK, cheapest Mac. */
+export function heroOffers(catalog: PricedProduct[]): { label: string; price: string; href: string }[] {
+  const byId = new Map(catalog.map((p) => [p.id, p]));
+  const kes = (n: number) => `KES ${Math.round(n).toLocaleString("en-KE")}`;
+  const lowest = (p: PricedProduct | undefined, field: "newKes" | "exUkKes") => {
+    if (!p || !isListedForSale(p)) return 0;
+    const prices = p.variants.map((v) => listedVariantPrices(p, v)[field]).filter((n) => n > 0);
+    return prices.length ? Math.min(...prices) : 0;
+  };
+  const out: { label: string; price: string; href: string }[] = [];
+  const flagship = lowest(byId.get("iphone-pro-max"), "newKes");
+  if (flagship) out.push({ label: "iPhone 18 Pro Max, new", price: kes(flagship), href: "/iphone/iphone-18-pro-max" });
+  const exUk = lowest(byId.get("iphone-17-pro-max"), "exUkKes");
+  if (exUk) out.push({ label: "iPhone 17 Pro Max, Ex-UK", price: kes(exUk), href: "/iphone/iphone-17-pro-max?condition=ex-uk" });
+  const macs = catalog.filter((p) => p.group === "Mac" && isListedForSale(p)).map((p) => ({ p, from: listedFromKes(p) })).filter((x) => x.from > 0);
+  const mac = macs.sort((a, b) => a.from - b.from)[0];
+  if (mac) out.push({ label: mac.p.name, price: kes(mac.from), href: mac.p.href });
+  return out;
 }

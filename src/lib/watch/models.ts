@@ -179,7 +179,7 @@ export const watchModels: WatchModel[] = [
     ],
     isNew: true,
     checkFinalSpecs: true,
-    notes: "Current aluminum GPS base. Check brightness, chip, battery and charging before launch.",
+    notes: "Aluminium GPS model.",
     pageFamily: "Series",
   }),
   s({
@@ -216,7 +216,7 @@ export const watchModels: WatchModel[] = [
     whoItSuits: "People who want the largest Series face and easiest readability.",
     whyChoose: [
       "46 mm case for a larger Always-On display.",
-      "Ceramic Night Blue reaches about 52.9 g - confirm before launch.",
+      "Ceramic Night Blue weighs about 52.9 g.",
       "Same health and safety features as 42 mm Series 12.",
     ],
     isNew: true,
@@ -303,7 +303,7 @@ export const watchModels: WatchModel[] = [
     ],
     isNew: true,
     checkFinalSpecs: true,
-    notes: "Check Always-On, chip, battery and health feature list before launch.",
+    notes: "",
     pageFamily: "SE",
   }),
   s({
@@ -393,7 +393,7 @@ export const watchModels: WatchModel[] = [
         "Check battery health on older units before you buy.",
       ],
       checkFinalSpecs: true,
-      notes: "Also in stock. Confirm condition and Apple's compare figures.",
+      notes: "Also in stock.",
       pageFamily: "Series",
     }),
   ),

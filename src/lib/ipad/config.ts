@@ -47,7 +47,7 @@ export const ipadConfig = {
     "Sealed iPads, serial number on your invoice. Lipa Mdogo Mdogo available.",
 
   appleSpecsFootnote:
-    "Battery hours and performance ratios are Apple's published claims for M5 Pro, M4 Air and A16 iPad.",
+    "Battery hours are Apple's published ratings for a new battery. Specifications follow Apple's published tech specs.",
 
   trademarkLine:
     "Apple, iPad, Apple Pencil and the Apple logo are trademarks of Apple Inc. Product images belong to Apple and are used here for a design mock-up. Live use needs permission.",

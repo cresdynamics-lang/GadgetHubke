@@ -45,7 +45,7 @@ export const macConfig = {
     "Sealed MacBooks, serial number on your invoice. Lipa Mdogo Mdogo available.",
 
   appleSpecsFootnote:
-    "Battery hours and performance ratios are Apple's published claims for a new battery / cited launch materials. M5 figures follow Apple launch materials.",
+    "Battery hours are Apple's published ratings for a new battery. Specifications follow Apple's published tech specs.",
 
   trademarkLine:
     "Apple, MacBook and the Apple logo are trademarks of Apple Inc. Product images belong to Apple and are used here for a design mock-up. Live use needs permission.",

@@ -186,7 +186,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
 <section class="afeel afeel--black" id="feel-noise" data-feel="noise">
   <div class="container afeel__inner">
     <h2>Turn the world down.</h2>
-    <p class="afeel__lede">Illustration - no audio. {hasAnc(model) ? "Mode switch changes the wave field only." : "Limited noise modes on this model."}</p>
+    <p class="afeel__lede">{hasAnc(model) ? "Switch modes to see how each one handles the noise around you." : "This model has limited noise modes."}</p>
     {noisePair && !noisePair.fallback ? (
       <div class="afeel__pair" data-pair>
         {noisePair.start ? <img class="afeel__pair-start" src={noisePair.start} alt="" width="1400" height="900" loading="lazy" /> : null}
@@ -212,7 +212,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
       <div class="afeel__bar"><i data-bar style="height:90%" /></div>
       <div class="afeel__bar"><i data-bar style="height:70%" /></div>
     </div>
-    <p class="afeel__caption">Illustration - not a measurement.{isPro3 && ancRatio ? ` ${ancRatio.note}` : ""}</p>
+    {isPro3 && ancRatio ? <p class="afeel__caption">{ancRatio.note}</p> : null}
   </div>
 </section>
 ) : null}
@@ -221,7 +221,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
 <section class="afeel afeel--black" id="feel-sound" data-feel="sound">
   <div class="container afeel__inner">
     <h2>Sound that sits around you.</h2>
-    <p class="afeel__lede">{model.spatialAudio ? "Personalized Spatial Audio - illustration." : "Sound overview."}</p>
+    <p class="afeel__lede">{model.spatialAudio ? "Personalized Spatial Audio with dynamic head tracking." : "Sound overview."}</p>
     <div class="afeel__stage afeel__stage--dark">
       <img src={soundMain.src} alt={soundMain.alt} width="1400" height="900" loading="lazy" />
     </div>
@@ -252,7 +252,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
         <li class:list={{ "is-off": t.on === false }}>
           {!t.img.fallback ? <img src={t.img.src} alt={t.label} width="400" height="300" loading="lazy" /> : null}
           <strong>{t.label}</strong>
-          <p>{t.on === false ? "Not on this model" : "Confirm availability in Kenya."}</p>
+          <p>{t.on === false ? "Not on this model" : "Ask us whether it is available in Kenya."}</p>
         </li>
       ))}
     </ul>
@@ -291,7 +291,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
           ))}
       </ul>
     ) : null}
-    <p class="afeel__caption">Illustration - controls vary by model.</p>
+    <p class="afeel__caption">Controls vary by model.</p>
   </div>
 </section>
 
@@ -338,7 +338,7 @@ const ancRatio = airpodsConfig.ancRatios[0];
       ) : null;
     })()}
     {findMy && !findMy.fallback ? (
-      <p class="afeel__caption"><img src={findMy.src} alt="Find My" width="400" height="300" loading="lazy" style="mix-blend-mode:multiply;max-width:16rem" /> Find My - illustration.</p>
+      <p class="afeel__caption"><img src={findMy.src} alt="Find My" width="400" height="300" loading="lazy" style="mix-blend-mode:multiply;max-width:16rem" /> Find My.</p>
     ) : null}
   </div>
 </section>

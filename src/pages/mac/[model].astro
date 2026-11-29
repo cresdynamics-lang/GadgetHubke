@@ -1,4 +1,5 @@
 ---
+import { modelFaq } from "../../lib/device-story";
 import { lipaRate } from "../../lib/pricing/lipa";
 import { isListedForSale, listedFromKes } from "../../lib/listing-offers";
 import { livePricedCatalog } from "../../lib/pricing/live";
@@ -79,7 +80,7 @@ const firstExact = exact[exactKey(model.memoryOptionsGb[0], model.storageOptions
 if (firstExact != null) price.kes = firstExact;
 const lipa = lipaMonthly(price.kes);
 const notes = macBuyingNotes(model);
-const faq = macFaq();
+const faq = modelFaq(model.id, macFaq());
 const fits = accessoriesForMac(model).filter((a) => a.category !== "cross");
 const related = relatedMacModels(model, macModels);
 const thickness = macConfig.thicknessMm[model.thicknessKey];
@@ -167,7 +168,7 @@ const liveAccessoryKes = (href: string, fallback: number) =>
           </div>
           {
             model.overviewOnly ? (
-              <p class="mpdp__note">Full colour store shots coming soon - showing Apple’s colour overview.</p>
+              <p class="mpdp__note">Photo shows Apple's colour line-up. Choose your colour below.</p>
             ) : null
           }
           {model.checkFinalSpecs ? (

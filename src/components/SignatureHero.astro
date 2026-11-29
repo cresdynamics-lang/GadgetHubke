@@ -23,6 +23,10 @@ interface Props {
   phones: [HeroPhone, HeroPhone, HeroPhone, HeroPhone];
   reel?: HeroReelGroup[];
   shopLinks?: HeroShopLink[];
+  /** Live "from" prices shown under the slogan. */
+  offers?: { label: string; price: string; href: string }[];
+  /** Short proof line under the buttons. */
+  proof?: string;
 }
 
 const {
@@ -39,6 +43,8 @@ const {
   phones,
   reel = [],
   shopLinks = [],
+  offers = [],
+  proof = "",
 } = Astro.props;
 
 const wa = whatsappUrl("Hello Gadget Hub, I'd like to shop Apple products.");
@@ -87,6 +93,20 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
       </span>
     </p>
     <p class="sig-hero__lede">{lede}</p>
+    {
+      offers.length ? (
+        <ul class="sig-hero__offers" aria-label="Prices today">
+          {offers.map((o) => (
+            <li>
+              <a href={o.href}>
+                <span>{o.label}</span>
+                <strong>from {o.price}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null
+    }
     <div class="sig-hero__actions">
       <a class="btn btn--primary" href={primaryHref}>{primaryLabel}</a>
       <a class="btn btn--secondary" href={secondaryHref}>{secondaryLabel}</a>
@@ -95,11 +115,12 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
           <a class="btn btn--secondary" href={tertiaryHref}>{tertiaryLabel}</a>
         ) : (
           <a class="btn btn--whatsapp" href={wa} target="_blank" rel="noopener noreferrer">
-            WhatsApp
+            Order on WhatsApp
           </a>
         )
       }
     </div>
+    {proof ? <p class="sig-hero__proof">{proof}</p> : null}
   </div>
 
   {
@@ -377,7 +398,7 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
     min-height: calc(100svh - var(--header-height));
     display: grid;
     place-items: center;
-    padding-block: var(--space-12);
+    padding-block: calc(var(--sig-settle-h) + 2.5rem);
     background: #ffffff;
     overflow: clip;
   }
@@ -535,6 +556,37 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
     opacity: 1;
     transform: none;
     pointer-events: auto;
+  }
+
+  .sig-hero__offers {
+    list-style: none;
+    margin: 0 auto var(--space-4);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 44rem;
+  }
+  .sig-hero__offers a {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: var(--color-fg);
+    text-decoration: none;
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+  .sig-hero__offers a:hover { border-color: rgba(0, 0, 0, 0.35); }
+  .sig-hero__offers strong { font-size: 0.9rem; }
+  .sig-hero__proof {
+    margin-top: var(--space-3);
+    font-size: 0.8rem;
+    color: var(--color-fg-muted);
   }
 
   .sig-hero__eyebrow {
@@ -763,8 +815,36 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
       --sig-settle-w: min(36vw, 8.85rem);
       --sig-settle-h: calc(var(--sig-settle-w) * 0.72);
       min-height: min(100dvh, 36rem);
-      padding-block: calc(var(--header-height) + 0.75rem) 1.25rem;
+      padding-block: calc(var(--header-height) + var(--sig-settle-h) + 1rem) calc(var(--sig-settle-h) + 1.4rem);
       place-items: center;
+    }
+
+    .sig-hero__offers {
+      flex-wrap: nowrap;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .sig-hero__offers li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .sig-hero__offers a {
+      width: 100%;
+      padding: 0.35rem 0.25rem;
+      font-size: 0.58rem;
+      border-radius: 0.55rem;
+    }
+
+    .sig-hero__offers strong {
+      font-size: 0.66rem;
+      white-space: nowrap;
+    }
+
+    .sig-hero__proof {
+      font-size: 0.66rem;
+      margin-top: 0.5rem;
     }
 
     .sig-hero.is-settled .sig-hero__tile--1 {
@@ -789,7 +869,7 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
 
     .sig-hero__copy {
       padding-inline: var(--space-3);
-      max-width: min(20.5rem, 100%);
+      max-width: min(22rem, 100%);
     }
 
     .sig-hero__eyebrow {

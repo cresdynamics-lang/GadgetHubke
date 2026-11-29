@@ -10,6 +10,7 @@ import {
   colourLabel,
   colourHex,
 } from "../../lib/mac";
+import { macStory } from "../../lib/device-story";
 
 interface Props {
   model: MacModel;
@@ -35,10 +36,8 @@ const nitsLabel = model.display.peakHdrNits
   : `${model.display.brightnessNits} nits`;
 const showNano = Boolean(model.display.nanoTextureOptional);
 const showPromotion = Boolean(model.display.promotion);
-const ratios = macConfig.performanceRatios.filter((r) =>
-  model.family === "Air" ? r.id.includes("air") : r.id.includes("pro"),
-);
-const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
+const story = macStory(model, thickness);
+const showDisplays = Boolean(model.externalDisplays && !/confirm/i.test(model.externalDisplays));
 ---
 
 <nav class="mfeel-nav" data-mfeel-nav aria-label="Feel sections">
@@ -53,8 +52,8 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
 
 <section class="mfeel mfeel--black" id="feel-thin" data-feel="thin">
   <div class="container mfeel__inner">
-    <h2>Thin enough to forget.</h2>
-    <p class="mfeel__lede">About {thickness} mm at the thickest point. confirm before launch.</p>
+    <h2>{story.thin.h}</h2>
+    <p class="mfeel__lede">{story.thin.p}</p>
     <div class="mfeel__thin">
       {
         !side.fallback ? (
@@ -65,18 +64,18 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
         <svg viewBox="0 0 40 200" aria-hidden="true">
           <line x1="20" y1="10" x2="20" y2="190" stroke="#fff" stroke-width="2" stroke-dasharray="180" data-thin-line />
         </svg>
-        <strong data-thin-num>0</strong>
+        <strong data-thin-num>{thickness}</strong>
         <span>mm</span>
       </div>
     </div>
-    <p class="mfeel__caption">Next to a notebook: closed lid is about as thick as a stack of a few sheets - illustration only.</p>
+    <p class="mfeel__caption">About {thickness} mm at the thickest point, {model.weightKg} kg.</p>
   </div>
 </section>
 
 <section class="mfeel mfeel--black" id="feel-display" data-feel="display">
   <div class="container mfeel__inner">
-    <h2>The screen is the reason.</h2>
-    <p class="mfeel__lede">Illustration - not a measurement.</p>
+    <h2>{story.display.h}</h2>
+    <p class="mfeel__lede">{story.display.p}</p>
     <div class="mfeel__display">
       {
         !display.fallback ? (
@@ -98,7 +97,7 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
       </label>
       {
         showPromotion ? (
-          <div class="mfeel__hz" aria-label="Refresh rate illustration">
+          <div class="mfeel__hz" aria-label="Refresh rate">
             <div class="mfeel__hz-track">
               <span>60 Hz</span>
               <i data-dot-60 />
@@ -114,7 +113,7 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
         showNano && !displayNano.fallback ? (
           <label class="mfeel__nano">
             <input type="checkbox" data-nano-toggle />
-            Nano-texture glass (illustration)
+            Nano-texture glass option
             <img src={displayNano.src} alt={displayNano.alt} hidden data-nano-img width="800" height="500" loading="lazy" />
           </label>
         ) : null
@@ -133,7 +132,7 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
 
 <section class="mfeel" id="feel-keyboard" data-feel="keyboard">
   <div class="container mfeel__inner">
-    <h2>Typing should feel good.</h2>
+    <h2>{story.keyboard.h}</h2>
     {
       !top.fallback ? (
         <img class="mfeel__kb" src={top.src} alt={top.alt} width="1100" height="700" loading="lazy" />
@@ -145,36 +144,27 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
       ))}
       <span class="mfeel__touchid" data-touchid />
     </div>
-    <p class="mfeel__caption">
-      Backlit keyboard, Touch ID on all of these Macs, large Force Touch trackpad.
-      {model.touchBar
-        ? " This 13″ Pro still has the Touch Bar - later Pros moved to full-height function keys."
-        : " Full-height function keys on modern Pros."}
-    </p>
+    {
+      model.id === "macbook-neo-13" ? (
+        <p class="mfeel__caption">{story.keyboard.p}</p>
+      ) : (
+        <p class="mfeel__caption">
+          Backlit keyboard, Touch ID and a large Force Touch trackpad.
+          {model.touchBar ? " This 13″ Pro still has the Touch Bar." : " Full-height function keys."}
+        </p>
+      )
+    }
   </div>
 </section>
 
 <section class="mfeel mfeel--black" id="feel-performance" data-feel="performance">
   <div class="container mfeel__inner">
-    <h2>Fast, and quiet.</h2>
-    {
-      ratios.length ? (
-        <ul class="mfeel__bars">
-          {ratios.map((r) => (
-            <li>
-              <span>{r.label}</span>
-              <div class="mfeel__bar"><i style={`--r:${r.ratio}`} /></div>
-              <em>~{r.ratio}× · {r.source} ({r.date}) · {r.note}</em>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="mfeel__lede">No cited Apple ratio for this tier yet - we do not invent bars.</p>
-      )
-    }
+    <h2>{story.performance.h}</h2>
+    <p class="mfeel__lede">{story.performance.p}</p>
     <p class="mfeel__caption">
-      Unified memory is shared by CPU and GPU. 16 GB is the sensible starting point in 2026.
-      {model.fanless ? " This Air is fanless." : " This Pro has a fan for sustained loads (illustration)."}
+      {model.cpuCores && !/confirm/i.test(model.cpuCores) ? `CPU: ${model.cpuCores}. ` : ""}
+      {model.gpuCores && !/confirm/i.test(model.gpuCores) ? `GPU: ${model.gpuCores}. ` : ""}
+      Memory: {model.memoryOptionsGb.join(" / ")} GB, shared by CPU and GPU.
     </p>
     <ul class="mfeel__handles">
       <li>Edit 4K video</li>
@@ -187,7 +177,8 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
 
 <section class="mfeel mfeel--black" id="feel-battery" data-feel="battery">
   <div class="container mfeel__inner">
-    <h2>A full day, then some.</h2>
+    <h2>{story.battery.h}</h2>
+    <p class="mfeel__lede">{story.battery.p}</p>
     {
       !battery.fallback ? (
         <img src={battery.src} alt={battery.alt} width="1000" height="600" loading="lazy" class="mfeel__batt-img" />
@@ -196,8 +187,8 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
     <div class="mfeel__batt" data-batt>
       <div class="mfeel__batt-icon" aria-hidden="true"><i data-batt-fill /></div>
       <p>
-        Up to <strong data-batt-hours>0</strong> hours video
-        <span class="mfeel__fine"> - Apple’s claim; depends on use</span>
+        Up to <strong data-batt-hours>{model.batteryVideoHours}</strong> hours video
+        <span class="mfeel__fine"> - Apple's rating; real use varies</span>
       </p>
     </div>
     <label class="mfeel__slider">
@@ -205,17 +196,14 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
       <input type="range" min="2" max="12" value="8" data-day-slider />
       <span data-day-result></span>
     </label>
-    <p class="mfeel__caption">
-      {model.magsafe ? "MagSafe 3 fast charging, plus USB-C." : "Charges over USB-C."}
-      Claim used here: {model.batteryVideoHours} h video.
-    </p>
+    <p class="mfeel__caption">{model.magsafe ? "MagSafe 3 fast charging, plus USB-C." : "Charges over USB-C."}</p>
   </div>
 </section>
 
 <section class="mfeel" id="feel-camera" data-feel="camera">
   <div class="container mfeel__inner">
-    <h2>Ready for the meeting.</h2>
-    <p class="mfeel__lede">{model.camera}</p>
+    <h2>{story.camera.h}</h2>
+    <p class="mfeel__lede">{story.camera.p}</p>
     <div class="mfeel__cam">
       {
         !camStart.fallback && !camEnd.fallback ? (
@@ -233,16 +221,16 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
           <figcaption>Desk View on models with 12MP Center Stage.</figcaption>
         </figure>
       ) : (
-        <p class="mfeel__caption">Honest camera note: {model.camera}.</p>
+        null
       )
     }
-    <p class="mfeel__caption">{model.speakers}. Studio-quality mic array.</p>
   </div>
 </section>
 
 <section class="mfeel mfeel--black" id="feel-ports" data-feel="ports">
   <div class="container mfeel__inner">
-    <h2>Plug it in.</h2>
+    <h2>{story.ports.h}</h2>
+    <p class="mfeel__lede">{story.ports.p}</p>
     <div class="mfeel__ports">
       {
         model.family === "Pro" && !ports1.fallback ? (
@@ -264,19 +252,19 @@ const airColours = ["midnight", "starlight", "silver", "sky-blue"] as const;
         </li>
       ))}
     </ul>
-    <p class="mfeel__caption">External displays: {model.externalDisplays}</p>
+    {showDisplays ? <p class="mfeel__caption">External displays: {model.externalDisplays}</p> : null}
   </div>
 </section>
 
 <section class="mfeel" id="feel-colour" data-feel="colour">
   <div class="container mfeel__inner">
-    <h2>Pick a finish.</h2>
+    <h2>{story.colour.h}</h2>
+    {story.colour.p ? <p class="mfeel__lede">{story.colour.p}</p> : null}
     {
       model.family === "Air" ? (
         <div class="mfeel__colours">
-          {airColours.map((c) => {
+          {model.colours.map((c) => {
             const img = getMacImage(model.id, c, "design_top", model.name);
-            if (img.fallback && !model.colours.includes(c)) return null;
             return (
               <button type="button" data-feel-colour={c} style={`--swatch:${colourHex(c)}`}>
                 {!img.fallback ? <img src={img.src} alt={img.alt} width="280" height="180" loading="lazy" /> : null}

@@ -18,6 +18,10 @@ export const macColourMeta: Record<string, MacColourMeta> = {
   "sky-blue": { key: "sky-blue", label: "Sky Blue", hex: "#a8c7db", light: true },
   spaceblack: { key: "spaceblack", label: "Space Black", hex: "#2e2c2b" },
   "space-black": { key: "space-black", label: "Space Black", hex: "#2e2c2b" },
+  // MacBook Neo finishes.
+  blush: { key: "blush", label: "Blush", hex: "#ecd3cf", light: true },
+  citrus: { key: "citrus", label: "Citrus", hex: "#e8e2a0", light: true },
+  indigo: { key: "indigo", label: "Indigo", hex: "#4a5173" },
 };
 
 export function colourLabel(key: string): string {
