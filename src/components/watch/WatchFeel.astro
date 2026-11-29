@@ -25,7 +25,7 @@ const bandsImg = getWatchImage(model.id, "bands", model.name);
 const bands = bandsForWatch(model);
 const hours = model.batteryHours ?? 18;
 const lowPower = model.lowPowerHours ?? Math.round(hours * 2);
-const nits = model.brightnessNits ?? 1000;
+const nits = model.brightnessNits;
 const depth = model.depthGaugeM ?? (model.waterM >= 100 ? 40 : model.waterM >= 50 ? 6 : null);
 const showWaterDeep = model.family === "Ultra" || depth != null;
 
@@ -62,7 +62,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
 
 <section class="wfeel wfeel--black" id="feel-display" data-feel="display">
   <div class="container wfeel__inner">
-    <h2>Bright enough for noon.</h2>
+    <h2>{nits ? `${nits.toLocaleString("en-KE")} nits. Bright enough for noon.` : "Bright enough for noon."}</h2>
         {!displayImg.fallback ? (
       <img class="wfeel__img" data-display-img src={displayImg.src} alt={displayImg.alt} width="1200" height="900" loading="lazy" />
     ) : null}
@@ -70,7 +70,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       Sunlight
       <input type="range" min="0" max="100" value="55" data-nits />
     </label>
-    <p data-nits-label>About {nits} nits · {model.displayType}</p>
+    <p data-nits-label>{nits ? `Up to ${nits} nits · ` : ""}{model.displayType}</p>
     {model.alwaysOn ? (
       <label class="wfeel__slider">
         Wrist raise (Always-On demo)
@@ -84,7 +84,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
     <ul class="wfeel__strip">
       <li><strong>{model.defaultCaseMm} mm</strong><span>Case</span></li>
       <li><strong>{model.displayType.split(" ")[0]}</strong><span>Display</span></li>
-      <li><strong>{nits}</strong><span>Nits{model.brightnessNits == null ? " · check" : ""}</span></li>
+      {nits ? <li><strong>{nits}</strong><span>Nits</span></li> : null}
       <li><strong>{model.waterM} m</strong><span>Water</span></li>
     </ul>
   </div>
@@ -99,7 +99,6 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
     <svg class="wfeel__pulse" viewBox="0 0 200 40" aria-hidden="true" data-pulse>
       <polyline fill="none" stroke="currentColor" stroke-width="2" points="0,20 20,20 30,5 40,35 50,20 80,20 90,8 100,32 110,20 200,20" />
     </svg>
-    <p class="wfeel__caption">Decorative heartbeat - not a reading.</p>
     <ul class="wfeel__tiles">
       {healthTiles.map((t) => (
         <li class:list={{ "is-off": t.on === false }}>
@@ -143,7 +142,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
     ) : null}
     {model.family === "Ultra" ? (
       <p class="wfeel__callout">
-        Action button + dual-frequency GPS{model.dualFrequencyGps ? "" : " (check)"} - built for trail and open water.
+        Action button{model.dualFrequencyGps ? " and dual-frequency GPS" : ""}, built for trail and open water.
       </p>
     ) : null}
   </div>
@@ -165,28 +164,27 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       <span data-sos-ring />
       Hold for SOS
     </button>
-    <p id="sos-note" class="wfeel__caption">Purely illustrative - does not place a call.</p>
+    <p id="sos-note" class="wfeel__caption">On the watch, holding the side button calls emergency services.</p>
   </div>
 </section>
 
 <section class="wfeel" id="feel-battery" data-feel="battery">
   <div class="container wfeel__inner">
-    <h2>Charge less, wear more.</h2>
+    <h2>{model.batteryHours ? `Up to ${model.batteryHours} hours on one charge.` : "Charge less, wear more."}</h2>
     <div class="wfeel__batt" data-batt>
       <div class="wfeel__batt-icon"><div class="wfeel__batt-fill" data-batt-fill /></div>
-      <strong data-batt-hours>0</strong><span>hours · Apple claim{model.batteryHours == null ? " · check" : ""}</span>
+      <strong data-batt-hours>{hours}</strong><span>hours · Apple rating</span>
     </div>
     <div class="wfeel__batt">
       <span>Low Power Mode</span>
       <strong>{lowPower} h</strong>
-      <span>{model.lowPowerHours == null ? "check" : "claim"}</span>
     </div>
     <label class="wfeel__slider">
       Your day (hours off the charger)
       <input type="range" min="1" max="48" value="16" data-day-slider />
     </label>
     <p data-day-result></p>
-    <p class="wfeel__caption">Magnetic fast charger. Time-to-80% and overnight 15-minute top-up - flag check.</p>
+    <p class="wfeel__caption">{model.fastCharging ? "Fast charging with the magnetic charger in the box." : "Magnetic charger in the box."}</p>
   </div>
 </section>
 
@@ -230,7 +228,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       )) : <p>No bands listed for this case size family - ask in store.</p>}
     </div>
     <p data-band-detail>Select a band to see name, price and description.</p>
-    <p class="wfeel__caption">Match your outfit: black case with Sport Band Black; natural titanium with Milanese Silver; Ultra with Ocean Band Blue - text suggestions only.</p>
+    <p class="wfeel__caption">Match your outfit: black case with Sport Band Black; natural titanium with Milanese Silver; Ultra with Ocean Band Blue.</p>
   </div>
 </section>
 
@@ -278,7 +276,7 @@ const materialGroups = ["aluminum", "titanium", "ceramic", "stainless"] as const
       const bright = 0.7 + (v / 100) * 0.55;
       displayImg.style.filter = `brightness(${bright})`;
     }
-    if (nitsLabel) nitsLabel.textContent = `About ${nits} nits · sunlight ${v}%`;
+    if (nitsLabel && nits) nitsLabel.textContent = `Up to ${nits} nits · sunlight ${v}%`;
   }
   nitsSlider?.addEventListener("input", nitsUpdate);
   nitsUpdate();

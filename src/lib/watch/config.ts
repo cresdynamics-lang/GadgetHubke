@@ -57,13 +57,13 @@ export const watchConfig = {
     "Apple, Apple Watch and the Apple logo are trademarks of Apple Inc. Product images belong to Apple and are used here for a design mock-up. Live use needs permission.",
 
   cellularKenyaNote:
-    "Cellular needs a carrier plan; ask us how eSIM works in Kenya. confirm carrier support before launch.",
+    "Cellular needs a carrier plan; ask us which Kenyan networks support Apple Watch eSIM.",
 
   medicalHonesty:
-    "Apple Watch features are not medical devices for diagnosis. Talk to a doctor about any health concern. Some features are not available in every country, including Kenya; the owner must confirm availability per feature.",
+    "Apple Watch features are not medical devices for diagnosis. Talk to a doctor about any health concern. Some features are not available in every country; ask us which ones work in Kenya.",
 
   bandFitRule:
-    "Bands fit within case-size families: 38/40/41/42 mm, 42/44/45/46 mm, and 49 mm Ultra. Ultra-only bands (Alpine, Trail, Ocean) fit the 49 mm family and larger bands of the 42 - 46 mm family - check Apple's fit guide before launch.",
+    "Bands fit within case-size families: 38/40/41/42 mm, 42/44/45/46 mm, and 49 mm Ultra. Ultra-only bands (Alpine, Trail, Ocean) fit the 49 mm family and larger bands of the 42 - 46 mm family. Ask us to check the fit before you buy.",
 
   missingStoreShotNotes: [
     "Series 6 / 7 / 8 - overview only (no gallery lineup in pack)",

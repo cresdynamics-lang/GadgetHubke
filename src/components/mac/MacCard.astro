@@ -109,9 +109,7 @@ const hoverSrc = macCardHoverSrc(model, colour, img.src, colours) || colourPaylo
     <p class="mcard__meta">{model.batteryVideoHours} h video · {model.weightKg} kg</p>
 
     {
-      model.overviewOnly ? (
-        <p class="mcard__note">Colour overview until store shots arrive</p>
-      ) : (
+      model.overviewOnly ? null : (
         <div class="mcard__swatches" role="group" aria-label={`${model.name} colours`}>
           {colourPayload.map((c, i) => (
             <button

@@ -104,7 +104,7 @@ export function watchBuyingNotes(model: WatchModel): { title: string; body: stri
   return [
     {
       title: "Which case size",
-      body: `This model is ${model.defaultCaseMm} mm. Smaller cases favour comfort on a slim wrist; larger cases favour readability. Use the wrist guide - check Apple's size guide before launch.`,
+      body: `This model is ${model.defaultCaseMm} mm. Smaller cases favour comfort on a slim wrist; larger cases favour readability. Try both sizes in the shop if you can.`,
     },
     {
       title: "Material",

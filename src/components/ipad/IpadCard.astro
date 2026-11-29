@@ -100,9 +100,7 @@ const hoverSrc = ipadCardHoverSrc(model, colour, img.src, colours) || colourPayl
     <p class="icard__meta">{model.batteryHours} h · {model.weightG} g</p>
 
     {
-      model.overviewOnly ? (
-        <p class="icard__note">Colour overview until store shots arrive</p>
-      ) : (
+      model.overviewOnly ? null : (
         <div class="icard__swatches" role="group" aria-label={`${model.name} colours`}>
           {colourPayload.map((c, i) => (
             <button

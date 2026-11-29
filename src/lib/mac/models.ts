@@ -490,7 +490,7 @@ export const macModels: MacModel[] = [
     ports: ["USB 3 (USB-C, charging and display)", "USB 2 (USB-C)", "3.5 mm headphone"],
     camera: "FaceTime camera",
     speakers: "Stereo speakers",
-    weightKg: 1.24,
+    weightKg: 1.23,
     colours: ["silver", "blush", "citrus", "indigo"],
     wifi: "Wi-Fi 7",
     bluetooth: "Bluetooth 6",

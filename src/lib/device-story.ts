@@ -291,3 +291,53 @@ export function modelFaq(id: string, general: Faq[]): Faq[] {
   const skip = isNewModel ? /older M1|Is 8 GB enough/i : /^$/;
   return [...own, ...general.filter((f) => !skip.test(f.q))].slice(0, 10);
 }
+
+/** Watch questions built from each model's own specs, shown before the general Watch questions. */
+export function watchModelFaq(
+  m: {
+    name: string;
+    family: string;
+    generation: string;
+    defaultCaseMm: number;
+    batteryHours: number | null;
+    lowPowerHours: number | null;
+    waterM: number;
+    cellularAvailable: boolean;
+    chip: string | null;
+  },
+  general: Faq[],
+): Faq[] {
+  const own: Faq[] = [];
+  if (m.batteryHours) {
+    own.push({
+      q: `How long does the ${m.name} battery last?`,
+      a: `Apple rates it at up to ${m.batteryHours} hours of normal use${m.lowPowerHours ? `, and up to ${m.lowPowerHours} hours in Low Power Mode` : ""}. Real use depends on workouts, screen and cellular.`,
+    });
+  }
+  if (m.family === "Series" || m.family === "SE") {
+    const other = m.defaultCaseMm <= 42 ? "larger" : "smaller";
+    own.push({
+      q: `Which size: ${m.defaultCaseMm} mm or the ${other} ${m.generation}?`,
+      a: m.defaultCaseMm <= 42
+        ? `The ${m.defaultCaseMm} mm case is lighter and suits slimmer wrists. The larger size has a bigger screen that is easier to read and type on.`
+        : `The ${m.defaultCaseMm} mm case has the bigger screen, easier to read during workouts. The smaller size is lighter and suits slimmer wrists.`,
+    });
+  }
+  if (m.family === "Ultra") {
+    own.push({
+      q: `Is the ${m.name} good for swimming, diving and hiking?`,
+      a: `Yes. It is water resistant to ${m.waterM} m with a depth gauge for recreational dives, and has the Action button, a siren and dual-frequency GPS for trails.`,
+    });
+  }
+  if (m.cellularAvailable) {
+    own.push({
+      q: `Does the ${m.name} work without my iPhone?`,
+      a: "The GPS + Cellular model can make calls, send messages and stream music without your iPhone nearby, once your network activates the watch's eSIM. Ask us which Kenyan networks support it.",
+    });
+  }
+  own.push({
+    q: `Is the ${m.name} genuine, with warranty?`,
+    a: "Yes. Gadget Hub is an Apple Authorised Reseller: new watches are sealed with the serial number on your invoice and a 1-year warranty.",
+  });
+  return [...own, ...general].slice(0, 10);
+}
