@@ -1,0 +1,70 @@
+---
+/**
+ * "Prices in Kenya" links on the homepage, worded the way people search
+ * (Search Console, Nov 2026), so the homepage's strength reaches each price page.
+ */
+const groups = [
+  {
+    title: "iPhone prices in Kenya",
+    links: [
+      ["iPhone price list (all models)", "/iphone-prices-kenya"],
+      ["iPhone 18 Pro Max price in Kenya", "/iphone/iphone-18-pro-max"],
+      ["iPhone 18 Pro price in Kenya", "/iphone/iphone-18-pro"],
+      ["iPhone 17 Pro Max price in Kenya", "/iphone/iphone-17-pro-max"],
+      ["iPhone 17 price in Kenya", "/iphone/iphone-17"],
+      ["iPhone 16 Pro Max price in Kenya", "/iphone/iphone-16-pro-max"],
+      ["iPhone 15 Pro Max price in Kenya", "/iphone/iphone-15-pro-max"],
+      ["iPhone 14 price in Kenya", "/iphone/iphone-14"],
+      ["iPhone 14 Pro Max price in Kenya", "/iphone/iphone-14-pro-max"],
+      ["iPhone 13 price in Kenya", "/iphone/iphone-13"],
+      ["iPhone 12 Pro Max price in Kenya", "/iphone/iphone-12-pro-max"],
+      ["iPhone 11 Pro Max price in Kenya", "/iphone/iphone-11-pro-max"],
+      ["iPhone 11 price in Kenya", "/iphone/iphone-11"],
+      ["Cheapest iPhone in Kenya", "/journal/cheapest-iphone-in-kenya"],
+    ],
+  },
+  {
+    title: "Mac, iPad and Watch prices",
+    links: [
+      ["MacBook price in Kenya", "/mac"],
+      ["MacBook Air price in Kenya", "/mac/macbook-air-13-m5"],
+      ["MacBook Pro price in Kenya", "/mac/macbook-pro-14-m5"],
+      ["iPad price in Kenya", "/ipad"],
+      ["iPad Pro price in Kenya", "/ipad/ipad-pro-11-m5"],
+      ["Cheapest iPad: iPad (A16)", "/ipad/ipad-a16"],
+      ["Apple Watch price in Kenya", "/watch"],
+      ["Cheapest Apple Watch: SE 3", "/watch/watch-se3-40"],
+      ["Apple Watch Ultra price in Kenya", "/watch/watch-ultra-3"],
+      ["AirPods price in Kenya", "/airpods"],
+    ],
+  },
+];
+---
+
+<section class="price-links container" aria-labelledby="price-links-title">
+  <h2 id="price-links-title">Apple prices in Kenya</h2>
+  <div class="price-links__grid">
+    {
+      groups.map((g) => (
+        <nav aria-label={g.title}>
+          <h3>{g.title}</h3>
+          <ul>
+            {g.links.map(([label, href]) => (
+              <li><a href={href}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .price-links { padding-block: var(--space-10); }
+  .price-links h2 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
+  .price-links h3 { font-size: var(--text-sm); color: var(--color-fg-muted); margin-bottom: var(--space-2); text-transform: uppercase; letter-spacing: 0.04em; }
+  .price-links__grid { display: grid; gap: var(--space-6); }
+  .price-links ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.35rem 1.25rem; }
+  .price-links a { font-size: var(--text-sm); color: var(--color-fg); text-decoration: none; }
+  .price-links a:hover { text-decoration: underline; }
+</style>

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import { searchDescription, searchTitle } from "../../lib/seo/search-snippet";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { site, whatsappUrl } from "../../lib/site";
 import { journalShopPrice } from "../../lib/journal-prices";
@@ -31,7 +32,8 @@ const shopLinks = ["iphone-16", "iphone-17"].flatMap((id) => {
   const price = journalShopPrice(id, catalog);
   return price ? [{ id, label: `iPhone ${id.replace("iphone-", "")} ${price}` }] : [];
 });
-const pageTitle = post.seoTitle || `${post.title} - GadgetHub Journal`;
+const pageTitle = searchTitle(post.slug, post.seoTitle || `${post.title} - GadgetHub Journal`, description);
+const metaDescription = searchDescription(description);
 const canonical = new URL(`/journal/${post.slug}`, site.url).href;
 const jsonLd = {
   "@context": "https://schema.org",
@@ -79,7 +81,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={pageTitle} description={description}>
+<BaseLayout title={pageTitle} description={metaDescription}>
   <Fragment slot="head">
     <meta property="og:type" content="article" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

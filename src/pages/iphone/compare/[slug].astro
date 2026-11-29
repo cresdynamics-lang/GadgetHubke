@@ -34,7 +34,8 @@ const exUkFrom = (m: typeof left) => {
   const ex = m.variants.map((v) => v.exUkKes).filter((n) => n > 0);
   return ex.length ? Math.min(...ex) : 0;
 };
-const description = `Compare ${left.name} and ${right.name} prices and specs in Kenya. ${formatKesSeo(left.fromKes)} vs ${formatKesSeo(right.fromKes)} at Gadget Hub, Norwich Union House.`;
+const priceGap = Math.abs(right.fromKes - left.fromKes);
+const description = `${left.name} from ${formatKesSeo(left.fromKes)} vs ${right.name} from ${formatKesSeo(right.fromKes)}${priceGap > 0 ? `: ${formatKesSeo(priceGap)} apart` : ""}. Camera, battery, screen and which to buy, with Nairobi prices.`;
 
 const labels = [...new Set([...left.specs.map((s) => s.label), ...right.specs.map((s) => s.label)])];
 function specVal(model: typeof left, label: string) {

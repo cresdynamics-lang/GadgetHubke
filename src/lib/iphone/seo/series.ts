@@ -46,8 +46,8 @@ export function listSeriesHubs(): IphoneSeriesHub[] {
         slug: seriesSlug(family),
         family,
         name,
-        title: `${name} Price in Kenya`,
-        metaDescription: `Compare every ${name} model at Gadget Hub Nairobi. KES ${from.toLocaleString("en-KE")}. Pay in full or Lipa Mdogo Mdogo.`,
+        title: `iPhone ${family} Series Price in Kenya: from KES ${from.toLocaleString("en-KE")}`,
+        metaDescription: `Every iPhone ${family} model and its price in Nairobi, from KES ${from.toLocaleString("en-KE")}. Sealed with a 1-year warranty${family < 18 ? " or Ex-UK" : ""}. Pay in full or with Lipa Mdogo Mdogo.`,
         intro: SERIES_INTROS[family] ?? `Compare ${name} models and starting prices at Gadget Hub, Norwich Union House.`,
         models: models.sort((a, b) => a.fromKes - b.fromKes || a.name.localeCompare(b.name)),
       };
