@@ -1,8 +1,7 @@
 ---
 /**
- * Horizontal scrollable product row for the homepage.
+ * Horizontal scrollable product row for the homepage. No prices here: the homepage shows none.
  */
-import Price from "../Price.astro";
 import type { DealItem } from "../../lib/home";
 import { homeOpt } from "../../lib/home-images";
 
@@ -59,7 +58,6 @@ const {
                 )}
               </span>
               <span class="home-row__name">{item.name}</span>
-              <Price kes={item.priceKes} liveId={item.id} />
             </a>
           </li>
         ))
