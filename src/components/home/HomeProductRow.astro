@@ -1,9 +1,22 @@
 ---
 /**
- * Horizontal scrollable product row for the homepage. No prices here: the homepage shows none.
+ * Horizontal scrollable product row for the homepage. Items with `buy` show the price of their
+ * cheapest option, Add to Cart, and a WhatsApp order that asks the shop to call back.
  */
 import type { DealItem } from "../../lib/home";
 import { homeOpt } from "../../lib/home-images";
+import { whatsappUrl } from "../../lib/site";
+import { WHATSAPP_CALL_BACK_LINE } from "../../lib/checkout/bag";
+
+const kes = (n: number) => `KES ${Math.round(n).toLocaleString("en-KE")}`;
+const sized = (group: string) => !/^(iPhone|iPad|Mac)$/i.test(group);
+function waOrder(item: DealItem): string {
+  const b = item.buy!;
+  const what = [item.name, b.option].filter(Boolean).join(" ");
+  return whatsappUrl(
+    `Hello Gadget Hub, I would like to order the ${what} (${b.condition}), ${kes(b.kes)}.\n${WHATSAPP_CALL_BACK_LINE}`,
+  );
+}
 
 interface Props {
   title: string;
@@ -39,7 +52,7 @@ const {
     <ul class="home-row__track">
       {
         items.map((item) => (
-          <li data-id={item.id}>
+          <li class="home-row__item" data-id={item.id}>
             <a class="home-row__card" href={item.href}>
               <span class="home-row__media product-stage">
                 {item.badge ? <span class="badge home-row__badge">{item.badge}</span> : null}
@@ -59,12 +72,66 @@ const {
               </span>
               <span class="home-row__name">{item.name}</span>
             </a>
+            {item.buy ? (
+              <div class="home-row__buy">
+                <p class="home-row__price">
+                  <span>{kes(item.buy.kes)}</span>
+                  {item.buy.option || item.buy.condition !== "New" ? (
+                    <small>{[item.buy.option, item.buy.condition !== "New" ? item.buy.condition : ""].filter(Boolean).join(" · ")}</small>
+                  ) : null}
+                </p>
+                <div class="home-row__actions">
+                  <button
+                    type="button"
+                    class="btn btn--secondary btn--xs"
+                    data-home-bag
+                    data-id={`${item.id}-${item.buy.condition === "New" ? "new" : "ex-uk"}`}
+                    data-name={item.name}
+                    data-storage={sized(item.buy.group) ? "" : item.buy.option}
+                    data-size={sized(item.buy.group) ? item.buy.option : ""}
+                    data-channel={item.buy.condition}
+                    data-kes={item.buy.kes}
+                    data-image={item.image?.src ?? ""}
+                    data-href={item.href}
+                  >
+                    Add to Cart
+                  </button>
+                  <a class="btn btn--whatsapp btn--xs" href={waOrder(item)} target="_blank" rel="noopener noreferrer">
+                    WhatsApp order
+                  </a>
+                </div>
+              </div>
+            ) : null}
           </li>
         ))
       }
     </ul>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-home-bag]").forEach((btn) => {
+    if (btn.dataset.bound === "1") return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => {
+      const d = btn.dataset;
+      window.dispatchEvent(
+        new CustomEvent("gh:bag-add", {
+          detail: {
+            id: d.id,
+            name: d.name,
+            storage: d.storage,
+            size: d.size,
+            channel: d.channel,
+            kes: Number(d.kes || 0),
+            image: d.image,
+            href: d.href,
+          },
+        }),
+      );
+    });
+  });
+</script>
 
 <style>
   .home-row {
@@ -158,8 +225,48 @@ const {
     font-weight: var(--font-weight-medium);
   }
 
-  .home-row__card :global(.price) {
+  .home-row__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    scroll-snap-align: start;
+  }
+
+  .home-row__buy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: clamp(
+      9.5rem,
+      calc((min(100vw, var(--container)) - 2rem - (4 * var(--space-4))) / 5),
+      13rem
+    );
+  }
+
+  .home-row__price {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
     font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold, 600);
+  }
+
+  .home-row__price small {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--color-grey-600, #555);
+  }
+
+  .home-row__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .home-row__actions .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -15,6 +15,8 @@ export type DealItem = {
   priceKes: number;
   badge?: string;
   image?: { src: string; srcWebp?: string; alt: string };
+  /** Set on New In only: the cheapest listed option, for the price, Add to Cart and WhatsApp order. */
+  buy?: { kes: number; option: string; condition: "New" | "Ex-UK"; group: string };
 };
 
 /** Cinematic Apple frames for the home spotlight strip */

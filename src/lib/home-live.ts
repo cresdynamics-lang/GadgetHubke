@@ -155,13 +155,39 @@ export function liveMerchItems<T extends { id: string; name: string; href: strin
   return out;
 }
 
+/** Cheapest listed option, new first; Ex-UK only when no new option is listed. */
+export function cheapestBuyOption(product: PricedProduct): DealItem["buy"] | undefined {
+  const pick = (field: "newKes" | "exUkKes") =>
+    product.variants
+      .map((v) => ({ v, kes: listedVariantPrices(product, v)[field] }))
+      .filter((x) => x.kes > 0)
+      .sort((a, b) => Number(b.v.inStock) - Number(a.v.inStock) || a.kes - b.kes)[0];
+  const n = pick("newKes");
+  const e = n ? undefined : pick("exUkKes");
+  const hit = n ?? e;
+  const option = /^(standard|default|all colou?rs|one size)$/i.test(hit?.v.label.trim() ?? "") ? "" : (hit?.v.label ?? "");
+  if (hit) return { kes: hit.kes, option, condition: n ? "New" : "Ex-UK", group: product.group };
+  const kes = listedFromKes(product);
+  return kes > 0 ? { kes, option: "", condition: "New", group: product.group } : undefined;
+}
+
+/** Homepage rows with live names, the cheapest new option and its price, ready for Add to Cart / WhatsApp. */
+export function liveBuyItems(items: DealItem[], catalog: PricedProduct[]): DealItem[] {
+  const byId = new Map(catalog.map((p) => [p.id, p]));
+  return liveMerchItems(items, catalog).flatMap((item) => {
+    const live = byId.get(item.id);
+    const buy = live ? cheapestBuyOption(live) : undefined;
+    return buy ? [{ ...item, name: live!.name || item.name, priceKes: buy.kes, buy }] : [];
+  });
+}
+
 export function liveDealItems(items: DealItem[], catalog: PricedProduct[]): DealItem[] {
   return liveMerchItems(items, catalog);
 }
 
 export function liveHomeCategoryRows(rows: HomeCategoryRow[], catalog: PricedProduct[]): HomeCategoryRow[] {
   return rows
-    .map((row) => ({ ...row, items: liveDealItems(row.items, catalog) }))
+    .map((row) => ({ ...row, items: liveBuyItems(row.items, catalog) }))
     .filter((row) => row.items.length > 0);
 }
 

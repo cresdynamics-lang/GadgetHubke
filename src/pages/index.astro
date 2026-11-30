@@ -22,10 +22,10 @@ import {
   homeCategoryRows,
 } from "../lib/home";
 import { livePricedCatalog } from "../lib/pricing/live";
-import { liveDealItems, liveHomeCategoryRows } from "../lib/home-live";
+import { liveBuyItems, liveHomeCategoryRows } from "../lib/home-live";
 
 const catalog = await livePricedCatalog();
-const newIn = liveDealItems(homeNewIn, catalog);
+const newIn = liveBuyItems(homeNewIn, catalog);
 const categoryRows = liveHomeCategoryRows(homeCategoryRows, catalog);
 ---
 
