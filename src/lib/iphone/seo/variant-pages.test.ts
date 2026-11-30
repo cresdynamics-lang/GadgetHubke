@@ -58,7 +58,8 @@ test("iPhone 18 Pro Max 256GB is its own phone with its own price and plan", () 
   const copy = storageCopy({ ...base, option: options[1] });
   assert.equal(copy.h1, "iPhone 18 Pro Max 256GB");
   assert.equal(copy.title, "iPhone 18 Pro Max 256GB Price in Kenya, KES 218,000 | Gadget Hub");
-  assert.match(copy.metaDescription, /sealed new, KES 218,000 in Nairobi\. Burgundy, Black, Glacier or Silver\./);
+  assert.match(copy.metaDescription, /sealed new, KES 218,000 in Nairobi\. Lipa Mdogo Mdogo from a KES [\d,]+ deposit\. Trade-in accepted\./);
+  assert.ok(copy.metaDescription.length <= 158, copy.metaDescription);
   const text = copy.sections.flatMap((s) => [...s.paragraphs, ...(s.list ?? [])]).join(" ");
   assert.match(text, /smallest storage we sell for the iPhone 18 Pro Max/);
   assert.match(text, /Moving up to 512GB costs KES 27,000 more \(KES 245,000\) and gives you twice the space/);

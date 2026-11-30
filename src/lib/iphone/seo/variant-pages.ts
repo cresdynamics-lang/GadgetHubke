@@ -157,13 +157,10 @@ export function storageCopy(input: {
 
   const title = `${name} Price in Kenya, ${kes(price)} | Gadget Hub`;
   const condition = onlyExUk ? exUkLabel : "sealed new";
-  const metaDescription = [
-    `${name}, ${condition}, ${kes(price)} in Nairobi.`,
-    colourNames.length ? `${joinList(colourNames, "or")}.` : "",
-    `Lipa Mdogo Mdogo from a ${kes(plan6.depositKes)} deposit. Trade-in accepted at Gadget Hub, Norwich Union House.`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Google shows about 158 characters: price, Lipa and trade-in first; colours only while they fit.
+  const metaBase = `${name}, ${condition}, ${kes(price)} in Nairobi. Lipa Mdogo Mdogo from a ${kes(plan6.depositKes)} deposit. Trade-in accepted.`;
+  const colourLine = colourNames.length ? ` ${joinList(colourNames, "or")}.` : "";
+  const metaDescription = `${metaBase}${colourLine}`.length <= 158 ? `${metaBase}${colourLine}` : metaBase;
 
   const sections: CopySection[] = [];
 
