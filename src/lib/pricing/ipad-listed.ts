@@ -1,41 +1,43 @@
 /**
- * Current iPad stock list (Oct 2026). Anything not here stays in admin/data
+ * Current iPad stock list (Dec 2026). Anything not here stays in admin/data
  * but is hidden on the public iPad shop.
  */
 export const LISTED_IPAD_PRICES: Record<string, Record<string, number>> = {
   "ipad-pro-11-m5": {
-    "256gb": 165_000,
-    "256gb-cell": 188_000,
-    "512gb-cell": 218_000,
-  },
-  "ipad-pro-13-m5": {
-    "256gb": 185_000,
-    "256gb-cell": 195_000,
-    "512gb-cell": 223_000,
+    "256gb": 164_000,
+    "256gb-cell": 185_000,
+    "512gb-cell": 227_000,
     "1tb-cell": 258_000,
   },
+  "ipad-pro-13-m5": {
+    "256gb": 182_000,
+    "256gb-cell": 190_000,
+    "512gb-cell": 225_000,
+    "1tb-cell": 255_000,
+  },
   "ipad-air-13-m4": {
-    "128gb": 130_000,
-    "128gb-cell": 138_000,
-    "256gb": 145_000,
-    "256gb-cell": 165_000,
+    "128gb": 128_000,
+    "128gb-cell": 135_000,
+    "256gb": 143_000,
+    "256gb-cell": 162_000,
   },
   "ipad-air-11-m4": {
     "128gb": 105_000,
-    "128gb-cell": 121_000,
-    "256gb": 128_000,
+    "128gb-cell": 120_000,
+    "256gb": 125_000,
     "256gb-cell": 152_000,
   },
   "ipad-a16": {
     "128gb": 64_000,
     "128gb-cell": 80_000,
     "256gb": 83_000,
-    "256gb-cell": 130_000,
+    "256gb-cell": 115_000,
   },
   "ipad-mini-a17-pro": {
     "128gb": 88_000,
-    "128gb-cell": 107_000,
-    "256gb-cell": 138_000,
+    "128gb-cell": 105_000,
+    "256gb": 105_000,
+    "256gb-cell": 134_000,
   },
 };
 
