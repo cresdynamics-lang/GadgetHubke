@@ -59,3 +59,34 @@ test("new overlay price stays on new and ex-uk stays on ex-uk", () => {
   assert.equal(priced.exUkKes, 80000);
   assert.equal(priced.variants.find((v) => v.key === "128")?.showOnWebsite, true);
 });
+
+test("an option created in admin is added to the product, priced and listed", () => {
+  const priced = applyOverlay(product(), {
+    showOnWebsite: true,
+    storages: {
+      "128": { priceKes: 90000, showOnWebsite: true, inStock: true },
+      "1tb": { label: "1TB", priceKes: 150000, showOnWebsite: true, inStock: true },
+    },
+    updatedAt: "2026-12-04T00:00:00.000Z",
+  });
+  const added = priced.variants.find((v) => v.key === "1tb");
+  assert.equal(added?.label, "1TB");
+  assert.equal(added?.priceKes, 150000);
+  assert.equal(added?.showOnWebsite, true);
+  assert.equal((added as { custom?: boolean })?.custom, true);
+  // Code options that admin does not list stay hidden.
+  assert.equal(priced.variants.find((v) => v.key === "256")?.showOnWebsite, false);
+});
+
+test("an admin option without a name or a price is not shown", () => {
+  const priced = applyOverlay(product(), {
+    showOnWebsite: true,
+    storages: {
+      "2tb": { priceKes: 200000, showOnWebsite: true },
+      "1tb": { label: "1TB", showOnWebsite: true },
+    },
+    updatedAt: "2026-12-04T00:00:00.000Z",
+  });
+  assert.equal(priced.variants.some((v) => v.key === "2tb"), false);
+  assert.equal(priced.variants.find((v) => v.key === "1tb")?.showOnWebsite, false);
+});

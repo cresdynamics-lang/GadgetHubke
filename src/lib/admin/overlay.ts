@@ -3,6 +3,8 @@ import { kvGetJson, kvSetJson } from "./kv";
 const KEY = "gh:catalog-overlay:v1";
 
 export type CatalogOverlayVariant = {
+  /** Name of an option created in admin (the code has no row for it), e.g. "24 GB · 2TB". */
+  label?: string;
   priceKes?: number;
   exUkKes?: number;
   inStock?: boolean;
@@ -37,6 +39,10 @@ export type CatalogOverlayEntry = {
 export type CatalogOverlayMap = Record<string, CatalogOverlayEntry>;
 
 export type OverlayVariantPatch = {
+  /** Create or rename an admin option. */
+  label?: string | null;
+  /** Delete an admin-created option. */
+  remove?: boolean;
   priceKes?: number | null;
   exUkKes?: number | null;
   inStock?: boolean | null;
@@ -63,6 +69,8 @@ function money(n: unknown): number | undefined {
 
 function applyVariantPatch<T extends CatalogOverlayVariant>(prev: T, patch: OverlayVariantPatch): T {
   const next = { ...prev };
+  if (patch.label === null) delete next.label;
+  else if (typeof patch.label === "string" && patch.label.trim()) next.label = patch.label.trim().slice(0, 60);
   if (patch.priceKes === null) delete next.priceKes;
   else if (money(patch.priceKes) != null) next.priceKes = money(patch.priceKes);
   if (patch.exUkKes === null) delete next.exUkKes;
@@ -108,6 +116,10 @@ export async function upsertOverlay(
   if (patch.storages) {
     const storages = { ...(next.storages || {}) };
     for (const [key, vp] of Object.entries(patch.storages)) {
+      if (vp?.remove) {
+        delete storages[key];
+        continue;
+      }
       const v = applyVariantPatch(storages[key] || {}, vp || {});
       if (
         v.priceKes == null &&
@@ -116,7 +128,8 @@ export async function upsertOverlay(
         v.showOnWebsite == null &&
         v.exUkShowOnWebsite == null &&
         v.usedKes == null &&
-        v.usedShowOnWebsite == null
+        v.usedShowOnWebsite == null &&
+        v.label == null
       )
         delete storages[key];
       else storages[key] = v;

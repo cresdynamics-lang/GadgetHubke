@@ -18,7 +18,6 @@ import priceBaseline from "./price-baseline.json";
 import { sheetRowsForProduct, storageIdFromLabel } from "./iphone-sheet";
 import { macSheetForModel, macConfigStorageId, macConfigStorageLabel } from "./mac-sheet";
 import { ipadSheetForModel, ipadConfigStorageId, ipadConfigStorageLabel } from "./ipad-sheet";
-import { listedIpadPrice, isListedIpadModel, enforceListedIpad } from "./ipad-listed";
 import { availableColours, textOnlyColours } from "../iphone/images";
 import { isListedForSale } from "../listing-offers.ts";
 import { watchSheetForModel, watchConfigStorageId, watchConfigStorageLabel } from "./watch-sheet";
@@ -29,6 +28,8 @@ export { applyOverlay };
 export type PriceVariant = {
   key: string;
   label: string;
+  /** Created in admin, not in code. */
+  custom?: boolean;
   priceKes: number;
   exUkKes?: number;
   inStock: boolean;
@@ -164,28 +165,17 @@ export function defaultPricedCatalog(): PricedProduct[] {
   }
 
   for (const m of ipadModels) {
-    const listed = isListedIpadModel(m.id);
+    // Which iPads and options are on sale, and at what price, is set in admin (Prices & stock).
     const variants = dedupe(
-      ipadSheetForModel(m.id).map((r) => {
-        const key = ipadConfigStorageId(r.storage, r.cellular);
-        const listedKes = listedIpadPrice(m.id, key);
-        const on = listedKes != null;
-        return {
-          key,
-          label: ipadConfigStorageLabel(r.storage, r.cellular),
-          priceKes: listedKes ?? r.newKes,
-          exUkKes: r.exUkKes,
-          inStock: on,
-          showOnWebsite: on,
-        };
-      }),
+      ipadSheetForModel(m.id).map((r) => ({
+        key: ipadConfigStorageId(r.storage, r.cellular),
+        label: ipadConfigStorageLabel(r.storage, r.cellular),
+        priceKes: r.newKes,
+        exUkKes: r.exUkKes,
+        inStock: true,
+      })),
     );
-    const row = product(m.id, m.name, "iPad", `/ipad/${m.id}`, m.basePriceKes, variants, listed, m.colours);
-    if (!listed) {
-      row.showOnWebsite = false;
-      row.inStock = false;
-    }
-    push(row);
+    push(product(m.id, m.name, "iPad", `/ipad/${m.id}`, m.basePriceKes, variants, true, m.colours));
   }
 
   for (const m of watchModels) {
@@ -252,14 +242,14 @@ export function clearLiveCache() {
 
 export async function livePricedCatalog(): Promise<PricedProduct[]> {
   const overlay = await liveOverlay();
-  return defaultPricedCatalog().map((p) => enforceListedIpad(applyOverlay(p, overlay[p.id])));
+  return defaultPricedCatalog().map((p) => applyOverlay(p, overlay[p.id]));
 }
 
 export async function livePricedProduct(id: string): Promise<PricedProduct | undefined> {
   const base = defaultPricedCatalog().find((p) => p.id === id);
   if (!base) return undefined;
   const overlay = await liveOverlay();
-  return enforceListedIpad(applyOverlay(base, overlay[id]));
+  return applyOverlay(base, overlay[id]);
 }
 
 /** key → variant, for product page scripts. Hidden options are omitted. */

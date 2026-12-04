@@ -40,7 +40,8 @@ import { whatsappUrl } from "../../lib/site";
 import { variantExUkMap } from "../../lib/pricing/live";
 import StockChannelToggle from "../../components/StockChannelToggle.astro";
 import { livePricedProduct, variantPriceMap } from "../../lib/pricing/live";
-import { isListedIpadModel, listedIpadKeys, listedIpadPrice } from "../../lib/pricing/ipad-listed";
+import { livePricedCatalog } from "../../lib/pricing/live";
+import { isListedForSale } from "../../lib/listing-offers";
 import { buildProductSeo } from "../../lib/seo/product-seo";
 import ProductSeoBlock from "../../components/ProductSeoBlock.astro";
 
@@ -48,6 +49,10 @@ export const prerender = false;
 
 const model = getIpadModel(Astro.params.model!);
 if (!model) return Astro.redirect("/ipad");
+// On sale or not, and which options, is set in admin (Prices & stock).
+const liveCatalog = await livePricedCatalog();
+const listedIds = new Set(liveCatalog.filter((p) => p.group === "iPad" && isListedForSale(p)).map((p) => p.id));
+const isListedIpadModel = (id: string) => listedIds.has(id);
 if (!isListedIpadModel(model.id)) return Astro.redirect("/ipad");
 
 // Feed and shared links (?colour=sky-blue) open on that finish.
@@ -80,16 +85,19 @@ const exactExUk = variantExUkMap(liveIpad);
 const hasExact = Object.keys(exactPrices).length > 0;
 const exactKey = (storage: string, cellular: boolean) =>
   `${storage.replace(/\s+/g, "").toLowerCase()}${cellular ? "-cell" : ""}`;
-const listedKeys = listedIpadKeys(model.id);
-const storageOptions = model.storageOptions.filter(
-  (s) => listedKeys.includes(exactKey(s, false)) || listedKeys.includes(exactKey(s, true)),
-);
-// Nano-texture glass is offered on the 1 TB and 2 TB models only: say so only for sizes on sale.
+// Options listed in admin ("256gb", "256gb-cell", or a new size added there), smallest first.
+const exactExUkKeys = Object.keys(exactExUk);
+const listedKeys = [...new Set([...Object.keys(exactPrices), ...exactExUkKeys])];
+const gbOf = (s: string) => (/tb$/i.test(s) ? parseFloat(s) * 1024 : parseFloat(s));
+const storageLabel = (key: string) => key.replace(/-cell$/, "").toUpperCase();
+const storageOptions = [...new Set(listedKeys.map(storageLabel))]
+  .filter((s) => /^\d+(GB|TB)$/.test(s))
+  .sort((a, b) => gbOf(a) - gbOf(b));
 const nanoSizes = storageOptions.filter((s) => /^(1|2) ?TB$/i.test(s.trim()));
 const showWifi = listedKeys.some((key) => !key.endsWith("-cell"));
 const showCell = listedKeys.some((key) => key.endsWith("-cell"));
 const defaultStorage = storageOptions[0] || model.storageOptions[0];
-const defaultCellular = listedIpadPrice(model.id, exactKey(defaultStorage, false)) == null && listedIpadPrice(model.id, exactKey(defaultStorage, true)) != null;
+const defaultCellular = !listedKeys.includes(exactKey(defaultStorage, false)) && listedKeys.includes(exactKey(defaultStorage, true));
 const firstExact = exactPrices[exactKey(defaultStorage, defaultCellular)] ?? exactPrices[exactKey(defaultStorage, false)];
 if (firstExact != null) price.kes = firstExact;
 const lipa = lipaMonthly(price.kes);

@@ -1,10 +1,14 @@
 /**
  * Merge an admin overlay onto a priced product.
+ * Admin is the source of truth: an option saved in admin with a `label` that the code does not know
+ * (a new memory/storage config, say) is added to the product as its own option.
  * New, Ex-UK and Slightly used stay separate: an Ex-UK-only listing does not keep leftover sheet New prices.
  * Slightly used has no sheet price; it exists only once admin adds it.
  */
 
 type OverlayVariant = {
+  /** Set on options created in admin; the code has no row for them. */
+  label?: string;
   priceKes?: number;
   exUkKes?: number;
   inStock?: boolean;
@@ -41,6 +45,9 @@ type OverlayProduct = {
   exUkShowOnWebsite?: boolean;
   variants: Array<{
     key: string;
+    label?: string;
+    /** True when the option was created in admin rather than in code. */
+    custom?: boolean;
     priceKes: number;
     exUkKes?: number;
     inStock: boolean;
@@ -89,6 +96,25 @@ export function applyOverlay<T extends OverlayProduct>(p: T, entry?: OverlayEntr
       usedShowOnWebsite: usedListed && o.usedShowOnWebsite === true && typeof o.usedKes === "number" && o.usedKes > 0,
     };
   });
+  const known = new Set(p.variants.map((v) => v.key));
+  for (const [key, o] of Object.entries(entry.storages ?? {})) {
+    if (known.has(key) || !o?.label?.trim()) continue;
+    const priceKes = typeof o.priceKes === "number" ? o.priceKes : 0;
+    const exUkKes = typeof o.exUkKes === "number" ? o.exUkKes : undefined;
+    variants.push({
+      key,
+      label: o.label.trim(),
+      custom: true,
+      priceKes,
+      exUkKes,
+      inStock: o.inStock !== false,
+      exUkInStock: typeof o.exUkInStock === "boolean" ? o.exUkInStock : undefined,
+      showOnWebsite: newListed && o.showOnWebsite !== false && priceKes > 0,
+      exUkShowOnWebsite: exListed && o.exUkShowOnWebsite === true && Boolean(exUkKes && exUkKes > 0),
+      ...(typeof o.usedKes === "number" ? { usedKes: o.usedKes } : {}),
+      usedShowOnWebsite: usedListed && o.usedShowOnWebsite === true && typeof o.usedKes === "number" && o.usedKes > 0,
+    } as T["variants"][number]);
+  }
   const listedNew = variants.filter((v) => v.showOnWebsite !== false);
   const inStockNew = listedNew.filter((v) => v.inStock);
   const newPool = inStockNew.length ? inStockNew : listedNew;

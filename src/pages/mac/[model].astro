@@ -53,6 +53,25 @@ const exact = variantPriceMap(liveMac);
 const exactExUk = variantExUkMap(liveMac);
 const exactKey = (gb: number, storage: string) => `${gb}gb-${storage.replace(/\s+/g, "").toLowerCase()}`;
 const hasExact = Object.keys(exact).length > 0;
+// Memory and storage choices come from the options listed in admin ("16gb-512gb", or one added there).
+const sizeGb = (s: string) => (/tb$/i.test(s) ? parseFloat(s) * 1024 : parseFloat(s));
+const listedConfigs = Object.entries({ ...exactExUk, ...exact })
+  .map(([key, kes]) => {
+    const m = /^(\d+)gb-(\d+(?:gb|tb))$/i.exec(key);
+    return m ? { key, gb: Number(m[1]), storage: m[2].toUpperCase(), kes } : null;
+  })
+  .filter((c): c is { key: string; gb: number; storage: string; kes: number } => Boolean(c));
+const memoryOptions = listedConfigs.length
+  ? [...new Set(listedConfigs.map((c) => c.gb))].sort((a, b) => a - b)
+  : model.memoryOptionsGb;
+const storageOptions = listedConfigs.length
+  ? [...new Set(listedConfigs.map((c) => c.storage))].sort((a, b) => sizeGb(a) - sizeGb(b))
+  : model.storageOptions;
+// Open on the cheapest listed configuration.
+const startConfig = [...listedConfigs].sort((a, b) => (exact[a.key] ?? a.kes) - (exact[b.key] ?? b.kes))[0];
+const startGb = startConfig?.gb ?? memoryOptions[0];
+const startStorage = startConfig?.storage ?? storageOptions[0];
+const listedKeys = listedConfigs.map((c) => c.key);
 
 // Feed and shared links (?colour=sky-blue) open on that finish.
 const askedColour = (Astro.url.searchParams.get("colour") || "").toLowerCase();
@@ -75,8 +94,8 @@ const pageSeo = liveProduct
       alsoKnownAs: [model.name.replace("″", " inch"), `${model.chip} MacBook`],
     })
   : undefined;
-const price = macConfigurePrice(model, model.memoryOptionsGb[0], model.storageOptions[0]);
-const firstExact = exact[exactKey(model.memoryOptionsGb[0], model.storageOptions[0])];
+const price = macConfigurePrice(model, startGb, startStorage);
+const firstExact = exact[exactKey(startGb, startStorage)] ?? exactExUk[exactKey(startGb, startStorage)];
 if (firstExact != null) price.kes = firstExact;
 const lipa = lipaMonthly(price.kes);
 const notes = macBuyingNotes(model);
@@ -88,7 +107,7 @@ const colourViews = Object.fromEntries(
   model.colours.map((c) => [c, macViewerTabs(model, c)]),
 );
 const wa = whatsappUrl(
-  `Hi Gadget Hub, I'm interested in the ${model.name}, ${model.chip}, ${model.memoryOptionsGb[0]} GB, ${model.storageOptions[0]}, ${colourLabel(colour)}.`,
+  `Hi Gadget Hub, I'm interested in the ${model.name}, ${model.chip}, ${startGb} GB, ${startStorage}, ${colourLabel(colour)}.`,
 );
 // Live price for an accessory link (/accessories/<id>), falling back to the listed price.
 const __liveCat = await livePricedCatalog();
@@ -217,8 +236,8 @@ const liveAccessoryKes = (href: string, fallback: number) =>
           <p class="mpdp__cfg-label">Memory</p>
           <div class="mpdp__opts" data-mac-memory>
             {
-              model.memoryOptionsGb.map((gb, i) => (
-                <button type="button" class:list={{ "is-active": i === 0 }} data-gb={gb} data-step={i}>
+              memoryOptions.map((gb, i) => (
+                <button type="button" class:list={{ "is-active": gb === startGb }} data-gb={gb} data-step={i}>
                   {gb} GB{i > 0 && !hasExact ? ` · +${formatKes(i * macConfig.memoryStepKes)}` : ""}
                 </button>
               ))
@@ -228,8 +247,14 @@ const liveAccessoryKes = (href: string, fallback: number) =>
           <p class="mpdp__cfg-label">Storage</p>
           <div class="mpdp__opts" data-mac-storage>
             {
-              model.storageOptions.map((s, i) => (
-                <button type="button" class:list={{ "is-active": i === 0 }} data-storage={s} data-step={i}>
+              storageOptions.map((s, i) => (
+                <button
+                  type="button"
+                  class:list={{ "is-active": s === startStorage }}
+                  data-storage={s}
+                  data-step={i}
+                  disabled={hasExact && !listedKeys.includes(exactKey(startGb, s))}
+                >
                   {s}{i > 0 && !hasExact ? ` · +${formatKes(i * macConfig.storageStepKes)}` : ""}
                 </button>
               ))
@@ -315,8 +340,8 @@ const liveAccessoryKes = (href: string, fallback: number) =>
       <details class="mpdp__acc">
         <summary>Memory and storage</summary>
         <table>
-          <tr><th>Memory</th><td>{model.memoryOptionsGb.join(" / ")} GB</td></tr>
-          <tr><th>Storage</th><td>{model.storageOptions.join(" / ")}</td></tr>
+          <tr><th>Memory</th><td>{memoryOptions.join(" / ")} GB</td></tr>
+          <tr><th>Storage</th><td>{storageOptions.join(" / ")}</td></tr>
         </table>
       </details>
       <details class="mpdp__acc">
@@ -449,6 +474,7 @@ const liveAccessoryKes = (href: string, fallback: number) =>
 <script define:vars={{
   base: firstExact ?? model.basePriceKes,
   exact,
+  listedKeys,
   exactExUk,
   memStep: macConfig.memoryStepKes,
   storStep: macConfig.storageStepKes,
@@ -462,7 +488,10 @@ const liveAccessoryKes = (href: string, fallback: number) =>
   lid: lid ? { start: lid.start.src, end: lid.end.src } : null,
   initialColour: colour,
 }}>
-  const state = { memory: 0, storage: 0, colour: initialColour, view: "front", kes: base, tabIndex: 0, channel: "new" };
+  const state = {
+    memory: Math.max(0, [...document.querySelectorAll("[data-mac-memory] button")].findIndex((b) => b.classList.contains("is-active"))),
+    storage: Math.max(0, [...document.querySelectorAll("[data-mac-storage] button")].findIndex((b) => b.classList.contains("is-active"))),
+    colour: initialColour, view: "front", kes: base, tabIndex: 0, channel: "new" };
   const priceEl = document.querySelector("[data-mac-price]");
   const lipaEl = document.querySelector("[data-mac-lipa]");
   const viewerImg = document.querySelector("[data-viewer-img]");
@@ -542,7 +571,26 @@ const liveAccessoryKes = (href: string, fallback: number) =>
     refresh();
   });
 
+  /** Storage sizes not listed in admin for the chosen memory are greyed out; pick a listed one instead. */
+  function syncStorage() {
+    if (!listedKeys.length) return;
+    const memGb = document.querySelector("[data-mac-memory] .is-active")?.getAttribute("data-gb") || "";
+    const keyFor = (b) => `${memGb}gb-${(b.getAttribute("data-storage") || "").replace(/\s+/g, "").toLowerCase()}`;
+    const buttons = [...document.querySelectorAll("[data-mac-storage] button")];
+    buttons.forEach((b) => (b.disabled = !listedKeys.includes(keyFor(b))));
+    const active = buttons.find((b) => b.classList.contains("is-active"));
+    if (!active || active.disabled) {
+      const next = buttons.find((b) => !b.disabled);
+      if (next) {
+        buttons.forEach((b) => b.classList.remove("is-active"));
+        next.classList.add("is-active");
+        state.storage = Number(next.getAttribute("data-step") || 0);
+      }
+    }
+  }
+
   function refresh() {
+    syncStorage();
     const memGb = document.querySelector("[data-mac-memory] .is-active")?.getAttribute("data-gb") || "";
     const storLabel = document.querySelector("[data-mac-storage] .is-active")?.getAttribute("data-storage") || "";
     const optionKey = `${memGb}gb-${storLabel.replace(/\s+/g, "").toLowerCase()}`;
@@ -599,6 +647,8 @@ const liveAccessoryKes = (href: string, fallback: number) =>
   }
   wireGroup("[data-mac-memory]", "memory");
   wireGroup("[data-mac-storage]", "storage");
+  // Start on the listed configuration: price, greyed-out sizes, cart and WhatsApp details.
+  refresh();
 
   function macLine() {
     if (!(bag instanceof HTMLElement)) return null;
@@ -812,6 +862,7 @@ const liveAccessoryKes = (href: string, fallback: number) =>
     padding: 0.55rem 0.75rem; font: inherit; font-size: var(--text-sm); cursor: pointer;
   }
   .mpdp__opts button.is-active { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .mpdp__opts button:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
   .mpdp__price { margin: 1.25rem 0 0.25rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
   .mpdp__sample { display: block; font-size: 0.75rem; font-weight: 400; color: var(--color-fg-muted); }
   .mpdp__lipa { margin: 0; font-size: var(--text-sm); color: var(--color-fg-muted); }

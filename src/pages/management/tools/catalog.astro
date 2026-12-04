@@ -46,6 +46,8 @@ try {
       You can list a phone as New only, Ex-UK only, or both. Tick every colour that is in stock.
       For iPhones, <strong>+ Add Slightly used</strong> copies the product's prices into a <strong>Slightly used</strong> column:
       set each price (higher or lower than Ex-UK), tick the colours you have, and it shows as its own listing on the website.
+      Macs and iPads: <strong>+ Add option</strong> adds a new memory/storage or storage/connectivity configuration;
+      it shows on the product page once it has a ticked price. Options added here can be removed again.
       A <strong>Save</strong> button appears on a product as soon as you change it and disappears once saved; the shop updates within a few seconds.
     </p>
     <div class="mgmt-filter">
@@ -85,6 +87,8 @@ try {
             const canUsed = item.variants.length > 0 && /iphone/i.test(item.group) && /iphone/i.test(item.name);
             const hasUsed = canUsed && item.variants.some((v) => typeof v.usedKes === "number" || v.usedShowOnWebsite);
             const usedColours = item.usedColoursInStock?.length ? item.usedColoursInStock : stockColours;
+            // New configurations: Macs by memory + storage, iPads by storage + connectivity.
+            const addKind = item.variants.length && item.group === "Mac" ? "mac" : item.variants.length && item.group === "iPad" ? "ipad" : "";
             return (
               <tbody
                 data-row
@@ -93,10 +97,11 @@ try {
                 data-name={`${item.name} ${item.id}`.toLowerCase()}
                 data-has-variants={item.variants.length ? "1" : "0"}
                 data-used-on={hasUsed ? "1" : "0"}
+                data-can-used={canUsed ? "1" : "0"}
                 class:list={["cat-product", { "has-used": hasUsed }]}
               >
                 {options.map((v, i) => (
-                  <tr data-variant={v.key} data-label={v.label}>
+                  <tr data-variant={v.key} data-label={v.label} data-custom={(v as { custom?: boolean }).custom ? "1" : undefined}>
                     {i === 0 ? (
                       <>
                         <td rowspan={options.length}>
@@ -160,11 +165,53 @@ try {
                               </div>
                             ) : null
                           }
+                          {
+                            addKind ? (
+                              <div class="cat-add" data-add-box data-kind={addKind}>
+                                <button type="button" class="mgmt-btn mgmt-btn--ghost mgmt-btn--sm" data-add-open>+ Add option</button>
+                                <div class="cat-add-form" data-add-form hidden>
+                                  {addKind === "mac" ? (
+                                    <>
+                                      <label>Memory <input type="number" min="8" max="512" step="1" placeholder="24" data-add-mem /> GB</label>
+                                      <label>
+                                        Storage
+                                        <select data-add-storage>
+                                          {["256GB", "512GB", "1TB", "2TB", "4TB", "8TB"].map((x) => <option value={x}>{x}</option>)}
+                                        </select>
+                                      </label>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <label>
+                                        Storage
+                                        <select data-add-storage>
+                                          {["64GB", "128GB", "256GB", "512GB", "1TB", "2TB"].map((x) => <option value={x}>{x}</option>)}
+                                        </select>
+                                      </label>
+                                      <label>
+                                        <select data-add-conn>
+                                          <option value="wifi">Wi-Fi</option>
+                                          <option value="cell">Wi-Fi + Cellular (5G)</option>
+                                        </select>
+                                      </label>
+                                    </>
+                                  )}
+                                  <button type="button" class="mgmt-btn mgmt-btn--sm" data-add-confirm>Add</button>
+                                  <span class="cat-error" data-add-err hidden></span>
+                                </div>
+                              </div>
+                            ) : null
+                          }
                         </td>
                         <td rowspan={options.length}>{item.group}</td>
                       </>
                     ) : null}
-                    <td>{v.label}</td>
+                    <td>
+                      {v.label}
+                      {(v as { custom?: boolean }).custom ? (
+                        <button type="button" class="cat-opt-remove" data-opt-remove>Remove</button>
+                      ) : null}
+                    </td>
                     <td>
                       <div class="cat-price">
                         <input type="number" min="0" step="500" value={kes(v.priceKes)} data-price aria-label={`${item.name} ${v.label} New price`} />
@@ -270,6 +317,23 @@ try {
     cursor: pointer;
   }
   .cat-used-cell { background: rgba(176, 128, 32, 0.08); border-radius: 0.4rem; padding: 0.2rem 0.3rem; }
+  .cat-add { margin-top: 0.6rem; }
+  .cat-add-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.4rem; font-size: 0.78rem; }
+  .cat-add-form[hidden] { display: none; }
+  .cat-add-form input[type="number"] { width: 4.5rem; }
+  .cat-opt-remove {
+    display: block;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.72rem;
+    color: #b42318;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  tr.is-removed td:not([rowspan]) { opacity: 0.4; text-decoration: line-through; }
+  tr.is-new td:not([rowspan]) { background: rgba(26, 127, 55, 0.07); }
   .cat-colours label {
     display: inline-flex;
     align-items: center;
@@ -304,9 +368,16 @@ try {
 
   /** A product's current inputs, to tell whether anything changed since the last save. */
   function snapshot(row: HTMLElement): string {
-    return [...row.querySelectorAll<HTMLInputElement>("input")]
-      .map((el) => (el.type === "checkbox" ? String(el.checked) : el.value.trim()))
-      .join("|");
+    const options = [...row.querySelectorAll<HTMLElement>("[data-variant]")]
+      .map((tr) => `${tr.dataset.variant}${tr.dataset.remove === "1" ? "-" : ""}`)
+      .join(",");
+    return (
+      options +
+      "#" +
+      [...row.querySelectorAll<HTMLInputElement>("input")]
+        .map((el) => (el.type === "checkbox" ? String(el.checked) : el.value.trim()))
+        .join("|")
+    );
   }
 
   const rows = [...document.querySelectorAll<HTMLElement>("[data-row]")];
@@ -369,6 +440,90 @@ try {
     });
   });
 
+  // + Add option: a new configuration row, priced and ticked like the others, saved with its name.
+  function optionRow(row: HTMLElement, key: string, label: string): HTMLTableRowElement {
+    const canUsed = row.dataset.canUsed === "1";
+    const tr = document.createElement("tr");
+    tr.dataset.variant = key;
+    tr.dataset.label = label;
+    tr.dataset.custom = "1";
+    tr.dataset.new = "1";
+    tr.className = "is-new";
+    const priceCell = (data: string, show: string, text: string) =>
+      `<div class="cat-price"><input type="number" min="0" step="500" data-${data} aria-label="${label} ${text} price" />` +
+      `<label class="cat-show"><input type="checkbox" data-show-${show} ${show === "new" ? "checked" : ""} /> ${text}</label></div>`;
+    tr.innerHTML =
+      `<td>${label}<button type="button" class="cat-opt-remove" data-opt-remove>Remove</button></td>` +
+      `<td>${priceCell("price", "new", "New")}</td>` +
+      `<td>${priceCell("exuk", "exuk", "Ex-UK")}</td>` +
+      `<td>${canUsed ? priceCell("used", "used", "Used") : '<span class="mgmt-muted">—</span>'}</td>` +
+      `<td><input type="checkbox" checked data-stock /></td>`;
+    return tr;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-add-box]").forEach((box) => {
+    const row = box.closest<HTMLElement>("[data-row]");
+    const form = box.querySelector<HTMLElement>("[data-add-form]");
+    const errEl = box.querySelector<HTMLElement>("[data-add-err]");
+    box.querySelector("[data-add-open]")?.addEventListener("click", () => {
+      if (form) form.hidden = !form.hidden;
+    });
+    box.querySelector("[data-add-confirm]")?.addEventListener("click", () => {
+      if (!row || !errEl) return;
+      const storage = box.querySelector<HTMLSelectElement>("[data-add-storage]")?.value || "";
+      let key = "";
+      let label = "";
+      if (box.dataset.kind === "mac") {
+        const gb = Math.round(Number(box.querySelector<HTMLInputElement>("[data-add-mem]")?.value || 0));
+        if (!gb) {
+          errEl.textContent = "Enter the memory in GB.";
+          errEl.hidden = false;
+          return;
+        }
+        key = `${gb}gb-${storage.toLowerCase()}`;
+        label = `${gb} GB · ${storage}`;
+      } else {
+        const cell = box.querySelector<HTMLSelectElement>("[data-add-conn]")?.value === "cell";
+        key = `${storage.toLowerCase()}${cell ? "-cell" : ""}`;
+        label = `${storage} ${cell ? "Wi-Fi + Cellular" : "Wi-Fi"}`;
+      }
+      const existing = row.querySelector<HTMLTableRowElement>(`[data-variant="${key}"]`);
+      if (existing) {
+        errEl.textContent = `${existing.dataset.label || label} is already in the list: set its price and tick New.`;
+        errEl.hidden = false;
+        existing.querySelector<HTMLInputElement>("[data-price]")?.focus();
+        return;
+      }
+      errEl.hidden = true;
+      const tr = optionRow(row, key, label);
+      row.appendChild(tr);
+      row.querySelectorAll<HTMLTableCellElement>("td[rowspan]").forEach((td) => (td.rowSpan += 1));
+      tr.querySelector<HTMLInputElement>("[data-price]")?.focus();
+      if (form) form.hidden = true;
+      refresh(row);
+    });
+  });
+
+  // Remove an option added here: a new, unsaved one goes at once; a saved one is removed on Save.
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-opt-remove]");
+    if (!btn) return;
+    const tr = btn.closest<HTMLTableRowElement>("tr");
+    const row = btn.closest<HTMLElement>("[data-row]");
+    if (!tr || !row) return;
+    if (tr.dataset.new === "1") {
+      tr.remove();
+      row.querySelectorAll<HTMLTableCellElement>("td[rowspan]").forEach((td) => (td.rowSpan = Math.max(1, td.rowSpan - 1)));
+    } else {
+      const removing = tr.dataset.remove !== "1";
+      tr.dataset.remove = removing ? "1" : "";
+      tr.classList.toggle("is-removed", removing);
+      btn.textContent = removing ? "Undo remove" : "Remove";
+      row.dataset.removals = String(row.querySelectorAll("tr[data-remove='1']").length);
+    }
+    refresh(row);
+  });
+
   // Warn before leaving with unsaved changes.
   window.addEventListener("beforeunload", (e) => {
     if (rows.some((row) => row.classList.contains("is-dirty"))) e.preventDefault();
@@ -392,6 +547,7 @@ try {
 
       // A ticked price needs a figure; say so instead of saving something the shop cannot show.
       for (const tr of lines) {
+        if (tr.dataset.remove === "1") continue;
         const label = tr.dataset.label && tr.dataset.label !== "Single price" ? tr.dataset.label : "";
         if (tr.querySelector<HTMLInputElement>("[data-show-new]")?.checked && !num(tr.querySelector("[data-price]")))
           return rowError(row, `Enter a New price${label ? ` for ${label}` : ""}, or untick New.`);
@@ -409,8 +565,13 @@ try {
       if (row.dataset.hasVariants === "1") {
         const storages: Record<string, unknown> = {};
         for (const tr of lines) {
+          if (tr.dataset.remove === "1") {
+            storages[tr.dataset.variant || ""] = { remove: true };
+            continue;
+          }
           const hasUsedCell = Boolean(tr.querySelector("[data-used]"));
           storages[tr.dataset.variant || ""] = {
+            ...(tr.dataset.custom === "1" ? { label: tr.dataset.label } : {}),
             priceKes: num(tr.querySelector("[data-price]")),
             exUkKes: num(tr.querySelector("[data-exuk]")),
             inStock: ticked(tr, "[data-stock]"),
@@ -430,10 +591,11 @@ try {
           body.usedColoursInStock = usedOn ? usedColourBoxes.filter((el) => el.checked).map((el) => el.value) : null;
         }
         body.storages = storages;
-        body.inStock = lines.some((tr) => ticked(tr, "[data-stock]"));
+        const kept = lines.filter((tr) => tr.dataset.remove !== "1");
+        body.inStock = kept.some((tr) => ticked(tr, "[data-stock]"));
         // Product-wide switches follow the ticks, so an old "hide all New/Ex-UK" setting cannot override them.
-        body.showNewOnWebsite = lines.some((tr) => ticked(tr, "[data-show-new]"));
-        body.exUkShowOnWebsite = lines.some((tr) => ticked(tr, "[data-show-exuk]"));
+        body.showNewOnWebsite = kept.some((tr) => ticked(tr, "[data-show-new]"));
+        body.exUkShowOnWebsite = kept.some((tr) => ticked(tr, "[data-show-exuk]"));
         body.showOnWebsite = null;
       } else {
         const tr = lines[0];
@@ -459,6 +621,12 @@ try {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Save failed");
+        // Added or removed options: reload so the list matches what was saved.
+        if (lines.some((tr) => tr.dataset.new === "1" || tr.dataset.remove === "1")) {
+          saved.set(row, snapshot(row));
+          window.location.reload();
+          return;
+        }
         saved.set(row, snapshot(row));
         refresh(row);
         const done = row.querySelector<HTMLElement>("[data-saved]")!;

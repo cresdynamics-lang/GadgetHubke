@@ -50,8 +50,16 @@ export const PUT: APIRoute = async ({ request, cookies }) => {
   const current = await livePricedProduct(id);
   if (!current) return json({ error: `Unknown product: ${id}` }, 404);
   if (body.storages) {
-    const known = new Set(current.variants.map((v) => v.key));
-    const bad = Object.keys(body.storages).filter((k) => !known.has(k));
+    // Options the code defines can be edited; new ones need a name and a simple key ("24gb-2tb").
+    const known = new Map(current.variants.map((v) => [v.key, v]));
+    const bad = Object.entries(body.storages)
+      .filter(([k, patch]) => {
+        if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(k)) return true;
+        const existing = known.get(k);
+        if (patch?.remove) return !existing?.custom;
+        return !existing && !(typeof patch?.label === "string" && patch.label.trim());
+      })
+      .map(([k]) => k);
     if (bad.length) return json({ error: `Unknown option(s) for ${id}: ${bad.join(", ")}` }, 400);
   }
   try {
