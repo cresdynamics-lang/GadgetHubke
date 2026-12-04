@@ -7,6 +7,7 @@ import type { DealItem } from "../../lib/home";
 import { homeOpt } from "../../lib/home-images";
 import { whatsappUrl } from "../../lib/site";
 import { WHATSAPP_CALL_BACK_LINE } from "../../lib/checkout/bag";
+import { LEGACY_LINKS } from "../../lib/seo/link-hygiene";
 
 const kes = (n: number) => `KES ${Math.round(n).toLocaleString("en-KE")}`;
 const sized = (group: string) => !/^(iPhone|iPad|Mac)$/i.test(group);
@@ -92,7 +93,7 @@ const {
                     data-channel={item.buy.condition}
                     data-kes={item.buy.kes}
                     data-image={item.image?.src ?? ""}
-                    data-href={item.href}
+                    data-href={LEGACY_LINKS[item.href] ?? item.href}
                   >
                     Add to Cart
                   </button>

@@ -15,12 +15,19 @@ export const site = {
   privacyEmail: "info@gadgethubke.com",
   location: "Nairobi, Kenya",
   /** Short line for footer / compact UI */
-  address: "Norwich Union House, Suite 15, 4th Floor",
+  address: "Norwich Union House, Suite 15, 4th Floor, Mama Ngina Street",
+  /** Brand name used in titles and schema; people also search the spellings below. */
+  brandName: "Gadget Hub Kenya",
+  brandAlternates: ["Gadgethub", "Gadget Hub", "GadgetHubKE", "Gadget Hub KE"],
+  /** Approximate shop location (Mama Ngina Street, opposite the Hilton). Replace with the Google Business Profile pin if it differs. */
+  geo: { latitude: -1.2849, longitude: 36.824 },
+  /** Google Business Profile (Maps listing). */
+  googleMapsListing: "https://g.page/r/CSpHMnWulIJpEBM",
   /** How customers find the building */
   landmark: "opposite the Hilton Hotel, Nairobi CBD",
   /** Full store address for the locations page */
   addressLines: [
-    "Norwich Union House, opposite the Hilton Hotel",
+    "Norwich Union House, Mama Ngina Street, opposite the Hilton Hotel",
     "Suite 15, 4th Floor",
     "Nairobi CBD, Kenya",
   ],
@@ -82,6 +89,8 @@ export const policy = {
   changeOfMindReturns: false,
   /** Delivery is priced by location; this is the lowest fee. */
   deliveryFromKes: 1500,
+  /** Longest delivery time in days anywhere in Kenya (used in product schema). */
+  deliveryMaxDays: 3,
   /** Who pays return shipping when the item is faulty / not as described */
   faultyReturnShipping: "GadgetHub" as const,
   /** Card rail - processor name TBD; do not invent a provider */

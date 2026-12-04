@@ -8,6 +8,7 @@
  */
 import { defineMiddleware } from "astro:middleware";
 import webpMap from "./lib/webp-map.json";
+import { LEGACY_REDIRECTS, rewriteInternalLinks } from "./lib/seo/link-hygiene";
 
 /** Same-size WebP only (scripts/build-webp-map.mjs), so resolution never drops. */
 const webp = webpMap as Record<string, string>;
@@ -67,12 +68,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!context.isPrerendered && pathname.length > 1 && pathname.endsWith("/") && !pathname.startsWith("/api/")) {
     return context.redirect(pathname.replace(/\/+$/, "") + search, 301);
   }
+  // Old hub pages that competed with /iphone, /mac and /ipad.
+  const moved = LEGACY_REDIRECTS[pathname.replace(/(.)\/+$/, "$1")];
+  if (moved && !context.isPrerendered) return context.redirect(moved + search, 301);
   const response = await next();
   const type = response.headers.get("content-type") || "";
   if (!type.includes("text/html") || context.url.pathname.startsWith("/management") || context.url.pathname.startsWith("/api/")) {
     return response;
   }
-  const html = preloadHero(swapToWebp(await response.text()));
+  const html = preloadHero(swapToWebp(await rewriteInternalLinks(await response.text())));
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   return new Response(html, { status: response.status, statusText: response.statusText, headers });

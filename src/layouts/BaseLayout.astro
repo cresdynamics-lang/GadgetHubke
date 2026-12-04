@@ -36,14 +36,14 @@ const {
   noindex = false,
 } = Astro.props;
 const ogImage = new URL(image || "/images/logo.png", site.url).href;
-const BRAND_NAMES = ["Gadget Hub", "Gadget Hub Kenya", "GadgetHub", "GadgetHub Kenya", "GadgetHub KE", "Gadget Hub KE", "Gadgets Hub", "Gadgets Hub KE", "Gadgets Hub Kenya", "Gadget Hub Nairobi", "gadgethubke"];
+const BRAND_NAMES = [...new Set([...site.brandAlternates, "GadgetHub", "GadgetHub Kenya", "GadgetHub KE", "Gadgets Hub", "Gadgets Hub Kenya", "Gadget Hub Nairobi", "gadgethubke"])];
 
 // Site name Google shows in results, with the brand spellings people search.
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${site.url}/#website`,
-  name: "Gadget Hub Kenya",
+  name: site.brandName,
   alternateName: BRAND_NAMES,
   url: `${site.url}/`,
   publisher: { "@id": `${site.url}/#store` },
@@ -55,31 +55,34 @@ const storeJsonLd = {
   "@context": "https://schema.org",
   "@type": "ElectronicsStore",
   "@id": `${site.url}/#store`,
-  name: site.legalName,
+  name: site.brandName,
+  legalName: site.legalName,
   // Every way people type the brand ("gadget hub kenya", "gadgethub ke", "gadgets hub").
   alternateName: BRAND_NAMES,
   url: site.url,
   logo: new URL("/images/logo.png", site.url).href,
   image: new URL("/images/logo.png", site.url).href,
   telephone: site.phoneE164,
-  hasMap: "https://www.google.com/maps/search/?api=1&query=Norwich+Union+House+Nairobi",
+  hasMap: site.googleMapsListing,
+  description: "Apple Authorised Reseller in Nairobi CBD: new (sealed) and Ex-UK iPhone, MacBook, iPad, Apple Watch and AirPods, with trade-in and Lipa Mdogo Mdogo.",
   email: site.email,
   priceRange: "KES 3,000 - KES 600,000",
   currenciesAccepted: "KES",
   paymentAccepted: ONLINE_PAYMENTS ? "M-Pesa, Lipa Mdogo Mdogo" : "WhatsApp order, M-Pesa in store, Lipa Mdogo Mdogo",
   address: {
     "@type": "PostalAddress",
-    streetAddress: `${site.address}, ${site.landmark}`,
+    streetAddress: site.address,
     addressLocality: "Nairobi",
     addressRegion: "Nairobi County",
     addressCountry: "KE",
   },
+  geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
   areaServed: { "@type": "Country", name: "Kenya" },
   openingHoursSpecification: [
     { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "08:00", closes: "20:00" },
     { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "10:00", closes: "20:00" },
   ],
-  sameAs: [site.social.facebook, site.social.instagram, site.social.tiktok],
+  sameAs: [site.social.instagram, site.social.facebook, site.social.tiktok, site.googleMapsListing],
 };
 
 // One address per page: never a trailing slash (matches the sitemap), never a query string.

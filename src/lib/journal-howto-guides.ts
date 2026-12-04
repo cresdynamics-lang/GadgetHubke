@@ -78,6 +78,7 @@ export const journalHowToGuidePosts: JournalPost[] = [
       "Create an Apple ID / Apple Account in Kenya: use an email you control, a strong password and your Kenyan phone number for two-factor verification. Payment method optional. Step-by-step guide.",
     tags: ["create Apple ID Kenya", "Apple Account", "Apple ID credentials", "Apple ID password", "two-factor authentication"],
     coverAlt: "Creating an Apple Account",
+    updatedAt: "2026-12-04T08:00:00.000Z",
     paragraphs: [
       "Your Apple Account — still widely called an Apple ID — is the single most important credential for any Apple device. It holds your iCloud photos and backups, App Store apps and Find My. People search “create Apple ID Kenya” because the steps are easy to get wrong. Here is what you need.",
       "## What you need",
@@ -89,6 +90,8 @@ export const journalHowToGuidePosts: JournalPost[] = [
       "## Keep it safe",
       "Two-factor authentication is on by default — keep the phone number current. Never share your Apple Account password with a seller or repair stall, and never buy a phone that is still signed in to someone else's account. Write your email and password down and keep them somewhere safe at home: if you forget them, recovering the account can take days.",
       ...served("If you are buying a new device, we can help you create your Apple Account at the counter — you type the password yourself."),
+      "## Setting up a new iPhone, iPad or Mac",
+      "We can create or sign in to your Apple Account when you collect a new phone from our shop in Nairobi CBD. Live prices: [iPhone 18 Pro Max](/iphone/iphone-18-pro-max) from {{price:iphone-18-pro-max}}, [iPhone 18 Pro](/iphone/iphone-18-pro) from {{price:iphone-18-pro}}, [iPhone 17 Pro Max](/iphone/iphone-17-pro-max) from {{exuk:iphone-17-pro-max}} Ex-UK and [iPhone 16 Pro Max](/iphone/iphone-16-pro-max) from {{exuk:iphone-16-pro-max}} Ex-UK. Every model is on the [iPhone price list](/iphone-prices-kenya).",
     ],
     faq: [
       { q: "Can I create an Apple ID in Kenya?", a: "Yes. Choose Kenya as your country or region, use an email you control and verify with your Kenyan phone number." },

@@ -95,9 +95,15 @@ export function buildProductSeo(input: ProductSeoInput): ProductSeo {
   const date = nairobiDate();
   const options = input.optionsSummary ? ` ${input.optionsSummary}.` : "";
 
-  const longTitle = `${name} Price in Kenya | Gadget Hub Nairobi`;
-  // Full title, never shortened: long titles carry more of what Kenyans search.
-  const title = longTitle;
+  // Price-led title within 60 characters, dropping the brand before the price.
+  const base = `${name} Price in Kenya`;
+  const title =
+    [
+      fromKes > 0 ? `${base} | From ${formatKes(fromKes)} | Gadget Hub` : "",
+      fromKes > 0 ? `${base} | From ${formatKes(fromKes)}` : "",
+      `${base} | Gadget Hub Nairobi`,
+      `${base} | Gadget Hub`,
+    ].find((t) => t && t.length <= 60) ?? base;
   const description = clip(
     `Buy the ${name} in Nairobi. ${formatKes(fromKes)}.${options} Genuine sealed Apple, ${site.warranty.years}-year warranty. Order on WhatsApp or Lipa Mdogo Mdogo.`,
     158,

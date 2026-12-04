@@ -139,6 +139,13 @@ export const journalSeedPosts: JournalPost[] = [
   {
     id: "j-cheapest-iphone-kenya",
     slug: "cheapest-iphone-in-kenya",
+    updatedAt: "2026-12-04T08:00:00.000Z",
+    faq: [
+      { q: "What is the cheapest iPhone in Kenya right now?", a: "At Gadget Hub the cheapest is the Ex-UK [iPhone 11](/iphone/iphone-11) from {{exuk:iphone-11}}. Next up are the Ex-UK [iPhone 12](/iphone/iphone-12) from {{exuk:iphone-12}} and [iPhone 13](/iphone/iphone-13) from {{exuk:iphone-13}}." },
+      { q: "Is an Ex-UK iPhone cheaper than a new one?", a: "Yes. Ex-UK phones are UK-market iPhones that were used before. They cost less than sealed new phones, and the condition and warranty terms are written on your invoice. New phones carry a 1-year warranty." },
+      { q: "Can I pay for a cheap iPhone in instalments?", a: "Yes. With [Lipa Mdogo Mdogo](/lipa-mdogo-mdogo) you pay a deposit from 40% and spread the rest. You can also pay in full by M-Pesa or card, or [trade in](/trade-in) your old phone to lower the price." },
+      { q: "Where can I see every iPhone price?", a: "The [iPhone price list](/iphone-prices-kenya) shows every model and storage we sell, new and Ex-UK, with live prices." },
+    ],
     title: "Cheapest iPhone in Kenya 2026: Affordable iPhone Prices in Nairobi from iPhone 11, 12 and 13, New and Ex-UK",
     excerpt:
       "“Cheapest iPhone in Kenya”, “iPhone 11 price Nairobi”, “iPhone 13 128GB” — stock from {{price:iphone-11}}, with links to buy.",

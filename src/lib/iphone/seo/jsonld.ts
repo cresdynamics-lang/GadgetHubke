@@ -184,6 +184,8 @@ export function buildIphoneVariantJsonLd(
     seriesUrl?: string;
     faq: { question: string; answer: string }[];
     reviews?: ReviewSchema;
+    /** When admin last saved these prices (ISO date). */
+    pricesUpdated?: string;
   },
 ) {
   assertExUkWarrantyConfigured();
@@ -249,6 +251,9 @@ export function buildIphoneVariantJsonLd(
     );
   });
 
+  const allPrices = products.map((p) => p.offers.price).filter((n) => n > 0);
+  const lowKes = allPrices.length ? Math.min(...allPrices) : 0;
+  const highKes = allPrices.length ? Math.max(...allPrices) : 0;
   const productGroup = {
     "@type": "ProductGroup",
     "@id": `${opts.modelUrl}#productgroup`,
@@ -260,7 +265,31 @@ export function buildIphoneVariantJsonLd(
     variesBy: opts.colours.length ? ["https://schema.org/size", "https://schema.org/color"] : ["https://schema.org/size"],
     hasVariant: products,
     url: opts.modelUrl,
+    ...(lowKes > 0
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "KES",
+            lowPrice: lowKes,
+            highPrice: highKes,
+            offerCount: products.length,
+            availability: products.some((p) => p.offers.availability.endsWith("InStock"))
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          },
+        }
+      : {}),
     ...(opts.reviews ?? {}),
+  };
+  const pageUrl = opts.pageUrl ?? opts.modelUrl;
+  const webPage = {
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: opts.pageName ?? model.name,
+    about: { "@id": `${opts.modelUrl}#productgroup` },
+    isPartOf: { "@id": `${site.url}/#website` },
+    ...(opts.pricesUpdated ? { dateModified: opts.pricesUpdated } : {}),
   };
 
   const crumbs: { "@type": string; position: number; name: string; item: string }[] = [
@@ -276,6 +305,7 @@ export function buildIphoneVariantJsonLd(
     "@context": "https://schema.org",
     "@graph": [
       productGroup,
+      webPage,
       { "@type": "BreadcrumbList", itemListElement: crumbs },
       {
         "@type": "FAQPage",

@@ -30,6 +30,12 @@ const shippingDetails = {
   shippingDestination: { "@type": "DefinedRegion", addressCountry: "KE" },
   // Lowest delivery fee; the final figure depends on location.
   shippingRate: { "@type": "MonetaryAmount", value: policy.deliveryFromKes, currency: "KES" },
+  // Orders go out the same or next working day; Nairobi same-day or next-day (shipping page).
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: policy.deliveryMaxDays, unitCode: "DAY" },
+  },
 };
 
 export function offerExtras() {

@@ -55,7 +55,7 @@ const punchHasBrand = brandIdx >= 0;
 const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
 ---
 
-<section class="sig-hero" data-sig-hero aria-labelledby="sig-hero-title">
+<section class="sig-hero is-settled" data-sig-hero aria-labelledby="sig-hero-title">
   <div class="sig-hero__stage" data-sig-stage aria-hidden="true">
     {
       phones.map((phone, i) => (
@@ -144,19 +144,13 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
   const root = document.querySelector("[data-sig-hero]");
   if (root) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    /* 1s total: assemble lands, then open immediately */
-    const HOLD_MS = 1000;
-
+    // Tiles render in their final places (no layout shift); they fade and float in with transforms only.
     if (reduce) {
-      root.classList.add("is-settled");
+      root.classList.add("is-in");
     } else {
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => root.classList.add("is-assembled"));
+        requestAnimationFrame(() => root.classList.add("is-in"));
       });
-      window.setTimeout(() => {
-        root.classList.add("is-dispersing");
-        root.classList.add("is-settled");
-      }, HOLD_MS);
     }
 
     const stage = root.querySelector("[data-sig-stage]");
@@ -418,17 +412,10 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
     background: #f6f5f8;
     pointer-events: auto;
     transition:
-      left var(--sig-disperse) var(--ease-out),
-      right var(--sig-disperse) var(--ease-out),
-      top var(--sig-disperse) var(--ease-out),
-      bottom var(--sig-disperse) var(--ease-out),
-      width var(--sig-disperse) var(--ease-out),
-      height var(--sig-disperse) var(--ease-out),
-      border-radius var(--sig-disperse) var(--ease-out),
       transform var(--sig-disperse) var(--ease-out),
       box-shadow var(--sig-disperse) var(--ease-out),
       opacity 0.6s var(--ease-out);
-    will-change: left, top, width, height, transform;
+    will-change: transform, opacity;
   }
 
   .sig-hero__tile img {
@@ -476,16 +463,26 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
     top: 50%;
   }
 
-  /* Soft entrance: tiles scale in from slightly larger */
-  .sig-hero:not(.is-assembled):not(.is-settled) .sig-hero__tile {
-    opacity: 0.85;
-    transform: scale(1.04);
+  /* Soft entrance: tiles float in from the centre (transform and opacity only, so nothing shifts) */
+  .sig-hero.is-settled:not(.is-in) .sig-hero__tile {
+    opacity: 0;
+    transition: none;
   }
 
-  .sig-hero.is-assembled:not(.is-settled) .sig-hero__tile {
-    transition-duration: 0.55s;
-    transform: none;
-    opacity: 1;
+  .sig-hero.is-settled:not(.is-in) .sig-hero__tile--1 {
+    transform: translate(18%, 14%) scale(0.92);
+  }
+
+  .sig-hero.is-settled:not(.is-in) .sig-hero__tile--2 {
+    transform: translate(-18%, 14%) scale(0.92);
+  }
+
+  .sig-hero.is-settled:not(.is-in) .sig-hero__tile--3 {
+    transform: translate(18%, -14%) scale(0.92);
+  }
+
+  .sig-hero.is-settled:not(.is-in) .sig-hero__tile--4 {
+    transform: translate(-18%, -14%) scale(0.92);
   }
 
   /* Phase 2 - float on white: soft elevation + crisp edge so tiles pop */
@@ -916,7 +913,7 @@ const useTertiary = Boolean(tertiaryHref && tertiaryLabel);
       transition: none;
     }
 
-    .sig-hero:not(.is-assembled):not(.is-settled) .sig-hero__tile {
+    .sig-hero.is-settled:not(.is-in) .sig-hero__tile {
       opacity: 1;
       transform: none;
     }

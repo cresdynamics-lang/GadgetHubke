@@ -16,15 +16,15 @@ const year = new Date().getFullYear();
 const waHref = whatsappUrl("Hi GadgetHub - I'd like to get in touch.");
 
 const shop = [
-  { label: "iPhone", href: "/shop/iphone" },
-  { label: "Mac", href: "/shop/mac" },
+  { label: "iPhone prices in Kenya", href: "/iphone" },
+  { label: "MacBook prices", href: "/mac" },
   { label: "iPad", href: "/ipad" },
   { label: "Watch", href: "/watch" },
-  { label: "AirPods", href: "/airpods/shop" },
+  { label: "AirPods", href: "/airpods" },
   ...(tvListed ? [{ label: "TV & Home", href: "/tv-home" }] : []),
   { label: "Accessories", href: "/accessories" },
   { label: "Deals", href: "/deals" },
-  { label: "iPhone Price List", href: "/iphone-prices-kenya" },
+  { label: "iPhone price list (all models)", href: "/iphone-prices-kenya" },
   { label: "Black Friday Deals", href: "/black-friday-iphone-deals-kenya" },
   { label: "Compare Devices", href: "/compare" },
 ] as const;
@@ -96,7 +96,7 @@ const columns = [
 ];
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" data-nosnippet>
   <div class="site-footer__inner container">
     <div class="site-footer__grid">
       {
@@ -147,7 +147,9 @@ const columns = [
             <span class="site-footer__hours">{site.hours.short}</span>
           </li>
           <li>
-            <span class="site-footer__entity">{site.legalName}</span>
+            <span class="site-footer__entity">
+              {site.brandName} ({site.legalName}), Apple Authorised Reseller. Also searched as {site.brandAlternates.join(", ")}.
+            </span>
           </li>
         </ul>
         <ul class="site-footer__social" aria-label="Social media">

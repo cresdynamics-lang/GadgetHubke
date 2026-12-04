@@ -111,7 +111,7 @@ export const heroPhones: [HeroPhone, HeroPhone, HeroPhone, HeroPhone] = [
   {
     src: "/images/home/hero/macbook-pro-1600.webp",
     alt: "MacBook Pro",
-    href: "/shop/mac/macbook-pro",
+    href: "/mac/macbook-pro-14-m5",
   },
   {
     src: "/images/home/hero/watch-series-12-1600.webp",
@@ -155,7 +155,7 @@ export const homeLatestIphones = [
   },
   {
     name: "iPhone Air",
-    href: "/shop/iphone/iphone-air",
+    href: "/iphone/iphone-air",
     priceKes: 154999,
     badge: "New" as const,
     blurb: "Ultralight titanium",
@@ -166,7 +166,7 @@ export const homeLatestIphones = [
   },
   {
     name: "iPhone 16",
-    href: "/shop/iphone/iphone-16",
+    href: "/iphone/iphone-16",
     priceKes: 99999,
     blurb: "Camera Control",
     image: {
@@ -256,7 +256,7 @@ export const homeDeals: DealItem[] = [
   {
     id: "iphone-duo",
     name: "iPhone Duo",
-    href: "/shop/iphone/iphone-duo",
+    href: "/iphone/iphone-duo",
     priceKes: 279999,
     badge: "New",
     image: {
@@ -289,7 +289,7 @@ export const homeDeals: DealItem[] = [
   {
     id: "macbook-air",
     name: "MacBook Air",
-    href: "/shop/mac/macbook-air",
+    href: "/mac/macbook-air-13-m5",
     priceKes: 164999,
     badge: "Popular",
     image: {
@@ -300,7 +300,7 @@ export const homeDeals: DealItem[] = [
   {
     id: "ipad-air",
     name: "iPad Air",
-    href: "/shop/ipad/ipad-air",
+    href: "/ipad/ipad-air-11-m4",
     priceKes: 99999,
     image: {
       src: ghImages.ipad.air,
@@ -310,7 +310,7 @@ export const homeDeals: DealItem[] = [
   {
     id: "iphone-17",
     name: "iPhone 17",
-    href: "/shop/iphone/iphone-17",
+    href: "/iphone/iphone-17",
     priceKes: 129999,
     badge: "New",
     image: {
@@ -321,7 +321,7 @@ export const homeDeals: DealItem[] = [
   {
     id: "macbook-pro",
     name: "MacBook Pro",
-    href: "/shop/mac/macbook-pro",
+    href: "/mac/macbook-pro-14-m5",
     priceKes: 249999,
     image: {
       src: ghImages.mac.pro,
@@ -388,7 +388,7 @@ export const homeIpadBand = {
   eyebrow: "iPad",
   title: "iPad Air.",
   body: "Draw, note, and stream on a bright display. Pair with Apple Pencil when you need it.",
-  href: "/shop/ipad",
+  href: "/ipad",
   ctaLabel: "Shop iPad",
   imageSrc: ghImages.ipad.air,
   imageAlt: "iPad Air in blue",
@@ -400,8 +400,8 @@ export const homeDuoLaunch = {
   badge: "In stock",
   title: "iPhone Duo.",
   body: "Apple's foldable - in the shop now. Colours, storage, and sealed stock ready in Nairobi.",
-  href: "/shop/iphone/iphone-duo",
-  learnHref: "/shop/iphone/iphone-duo",
+  href: "/iphone/iphone-duo",
+  learnHref: "/iphone/iphone-duo",
   imageSrc: ghImages.duo.openCamera,
   imageAlt: "iPhone Duo open",
   ctaLabel: "Shop iPhone Duo",
@@ -412,7 +412,7 @@ export const homeNewIn: DealItem[] = [
   {
     id: "new-duo",
     name: "iPhone Duo",
-    href: "/shop/iphone/iphone-duo",
+    href: "/iphone/iphone-duo",
     priceKes: 279999,
     badge: "New",
     image: { src: ghImages.duo.foldTop, alt: "iPhone Duo" },
@@ -439,7 +439,7 @@ export const homeNewIn: DealItem[] = [
   {
     id: "new-ipad-pro",
     name: "iPad Pro",
-    href: "/shop/ipad/ipad-pro",
+    href: "/ipad/ipad-pro-11-m5",
     priceKes: 154999,
     badge: "New",
     image: { src: ghImages.ipad.pro, alt: "iPad Pro" },
@@ -481,7 +481,7 @@ export const homeCategoryRows: HomeCategoryRow[] = [
       {
         id: "iphone-duo",
         name: "iPhone Duo",
-        href: "/shop/iphone/iphone-duo",
+        href: "/iphone/iphone-duo",
         priceKes: 279999,
         badge: "New",
         image: { src: ghImages.duo.foldTop, alt: "iPhone Duo" },
@@ -596,7 +596,7 @@ export const homeCategoryRows: HomeCategoryRow[] = [
       {
         id: "ipad-pro",
         name: "iPad Pro",
-        href: "/shop/ipad/ipad-pro",
+        href: "/ipad/ipad-pro-11-m5",
         priceKes: 154999,
         badge: "New",
         image: { src: ghImages.ipad.pro, alt: "iPad Pro" },
@@ -615,7 +615,7 @@ export const homeCategoryRows: HomeCategoryRow[] = [
       {
         id: "ipad-air",
         name: "iPad Air",
-        href: "/shop/ipad/ipad-air",
+        href: "/ipad/ipad-air-11-m4",
         priceKes: 99999,
         badge: "Popular",
         image: { src: ghImages.ipad.air, alt: "iPad Air" },

@@ -241,6 +241,21 @@ const proMax: ModelEditorial = {
         "Only a USB-C charge cable is in the box. Add a 20W adapter if you don't already have one.",
       ],
     },
+    {
+      id: "lipa",
+      heading: "iPhone 18 Pro Max Lipa Mdogo Mdogo",
+      paragraphs: [
+        `With Lipa Mdogo Mdogo you take the iPhone 18 Pro Max home after a deposit of 40% of the price, then clear the balance over 1 to 6 months. The shorter the plan, the less you pay in total. ${lipaExample(c, "256GB")} ${lipaExample(c, "512GB")}`.trim(),
+        "You see the deposit and the monthly amount before you apply, and the phone is new and sealed with the same 1-year warranty as a cash purchase. The full rates are on the Lipa Mdogo Mdogo page.",
+      ],
+    },
+    {
+      id: "mpesa",
+      heading: "Buy the iPhone 18 Pro Max with M-Pesa in Nairobi",
+      paragraphs: [
+        `Pay the full price, or the Lipa deposit, by M-Pesa STK Push at checkout: the prompt comes to your phone and you enter your PIN. In the shop at Norwich Union House, opposite the Hilton on Mama Ngina Street, you can pay by M-Pesa or card and leave with the phone and an invoice showing the serial number. Prices today: ${priceSentence(c)}.`,
+      ],
+    },
     whyBuy("iPhone 18 Pro Max"),
     inTheBox("iPhone 18 Pro Max"),
     kenyaTerms,
@@ -274,6 +289,7 @@ const proMax: ModelEditorial = {
       { question: "Does the iPhone 18 Pro Max come with a warranty?", answer: "Yes, a 1-year warranty. Keep your GadgetHub invoice for any claim." },
       { question: "Can I pay for the iPhone 18 Pro Max by M-Pesa?", answer: "Yes. You can pay by M-Pesa STK Push at checkout or by M-Pesa in our shop." },
       { question: "Can I buy the iPhone 18 Pro Max on instalments?", answer: `Yes, with Lipa Mdogo Mdogo. You pay a 40% deposit, then the balance over 1 to 6 months. ${lipaExample(c, "256GB")}`.trim() },
+      { question: "Does the iPhone 18 Pro Max use eSIM or a physical SIM?", answer: "It supports eSIM, and Safaricom and Airtel both issue eSIMs in Kenya. Whether a unit also has a nano-SIM tray depends on the market version, so ask us on WhatsApp before you pay and we will confirm the SIM set-up of the exact phone." },
       { question: "Do you deliver the iPhone 18 Pro Max outside Nairobi?", answer: "Yes, by courier anywhere in Kenya. We quote the fee and timeline on WhatsApp before you pay. Delivery starts from KES 1,500." },
       {
         question: "What is the difference between the iPhone 18 Pro Max and the iPhone 17 Pro Max?",
@@ -1319,6 +1335,14 @@ function pro16(o: {
             `Against the ${o.prevName}, it has the A18 Pro instead of the ${o.prevChip}, a 48MP Ultra Wide instead of 12MP, Camera Control, and up to ${o.hours} hours of video instead of ${o.prevHours}.${otherPrices(prev) ? ` The ${o.prevName} costs ${otherPrices(prev)}.` : ""}`,
           ],
           list: exPriceList(c),
+        },
+        {
+          id: "ex-uk-nairobi",
+          heading: `Ex-UK ${o.name} price in Nairobi`,
+          paragraphs: [
+            `An Ex-UK ${o.name} is a UK-market phone that was used before and sold on. At GadgetHub in Nairobi CBD it costs ${exSentence(c)}. You get the titanium build, the 5x Telephoto and the A18 Pro for much less than a newer Pro Max.`,
+            "Ask us for the battery health of the exact unit, and check the phone yourself in the shop before you pay. The condition and warranty terms are written on your invoice. Pay by M-Pesa or card, or use Lipa Mdogo Mdogo with a 40% deposit, and trade in your current phone to bring the price down.",
+          ],
         },
         {
           id: "design",

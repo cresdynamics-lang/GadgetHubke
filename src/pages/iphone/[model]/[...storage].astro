@@ -64,6 +64,7 @@ import { getEditorial, editorialCtx, withEditorial, mergeStorageFaq, type Editor
 import { livePricedProduct, iphoneLiveId } from "../../../lib/pricing/live";
 import { storageIdFromLabel } from "../../../lib/pricing/iphone-sheet";
 import { listedVariantPrices } from "../../../lib/listing-offers";
+import { getOverlayMap } from "../../../lib/admin/overlay";
 import { policy, site, whatsappUrl } from "../../../lib/site";
 import StockChannelToggle from "../../../components/StockChannelToggle.astro";
 import ProductReviews from "../../../components/ProductReviews.astro";
@@ -101,6 +102,13 @@ if (seriesPage) {
   const listed = await Promise.all(seriesPage.models.map((m) => livePricedProduct(iphoneLiveId(m.id))));
   if (!listed.some((p) => !p || isListedForSale(p))) return Astro.redirect("/iphone");
 }
+// Date admin last saved this phone's prices: shown on the page and in the schema.
+const pricesUpdatedIso = seoDefault
+  ? ((await getOverlayMap().catch(() => ({}) as Record<string, { updatedAt?: string }>))[iphoneLiveId(seoDefault.id)]?.updatedAt ?? "")
+  : "";
+const pricesUpdatedLabel = pricesUpdatedIso
+  ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" }).format(new Date(pricesUpdatedIso))
+  : "";
 const liveByKey = new Map((live?.variants ?? []).map((v) => [v.key, v]));
 const seoLive = seoDefault ? withLiveSeoPrices(seoDefault, live) : undefined;
 // Hand-written copy (iPhone 18 series), quoting live prices.
@@ -136,6 +144,8 @@ let colourOptions: (ColourOption & { image?: string })[] = [];
 let currentStorage: StorageOption | undefined;
 let copy: StorageCopy | undefined;
 let pageH1 = "";
+let pageSubtitle = "";
+let pageTitle = "";
 let galleryPayload: Record<string, unknown> = {};
 let initialImg = {
   src: "/images/logo.png",
@@ -324,7 +334,27 @@ if (seo) {
       faq: mergeStorageFaq(copy.faq, es.faq(ctx)),
     };
   }
-  pageH1 = (currentStorage ? es?.h1 : editorial?.h1) ?? copy?.h1 ?? seo.h1;
+  // The old descriptive heading becomes the subtitle; the H1 says what people search for.
+  pageSubtitle = (currentStorage ? es?.h1 : editorial?.h1) ?? copy?.h1 ?? seo.h1;
+  pageH1 = `${seo.name}${currentStorage ? ` ${currentStorage.storage}` : ""} Price in Kenya`;
+  // Titles quote the live price: lowest listed price of this storage, or of the model.
+  // Storage pages quote the price shown first on the page (New, else Ex-UK, else used).
+  const titleKes = currentStorage ? (prices[selectedIdx]?.kes ?? 0) : seo.fromKes;
+  if (Number.isFinite(titleKes) && titleKes > 0) {
+    const k = formatKesSeo(titleKes);
+    const opts = currentStorage
+      ? [
+          `${pageH1} (${k}) | Gadget Hub`,
+          `${pageH1} (${k})`,
+          `${pageH1} | Gadget Hub`,
+        ]
+      : [
+          `${pageH1} | From ${k} | Gadget Hub`,
+          `${pageH1} | From ${k}`,
+          `${pageH1} | Gadget Hub`,
+        ];
+    pageTitle = opts.find((t) => t.length <= 60) ?? pageH1;
+  }
   const absImage = (src: string) => new URL(src, site.url).href;
   jsonLd = buildIphoneVariantJsonLd(seo, {
     modelUrl: pageUrl,
@@ -348,6 +378,7 @@ if (seo) {
     },
     seriesUrl: new URL(`/iphone/${seriesHub.slug}`, site.url).href,
     faq: copy ? copy.faq : [...seo.faq, ...sharedProductFaq],
+    pricesUpdated: pricesUpdatedIso ? pricesUpdatedIso.slice(0, 10) : undefined,
     reviews: currentStorage ? undefined : await reviewSchema(seo.id, seoIdToShopProductId[seo.id]),
   });
   colourData = hasLegacyGallery
@@ -387,7 +418,7 @@ if (seo) {
 
 {seriesPage ? <SeriesHub hub={seriesPage} /> : null}
 {seo && jsonLd ? (
-<BaseLayout title={copy?.title ?? seo.seoTitle} description={copy?.metaDescription ?? seo.metaDescription} image={initialImg.src}>
+<BaseLayout title={pageTitle || (copy?.title ?? seo.seoTitle)} description={copy?.metaDescription ?? seo.metaDescription} image={initialImg.src}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <TrackProductView
     id={seo.id}
@@ -435,9 +466,11 @@ if (seo) {
         </div>
         <div class="ipdp__buy">
           <h1>{pageH1}</h1>
+          {pageSubtitle && pageSubtitle !== pageH1 ? <p class="ipdp__subtitle">{pageSubtitle}</p> : null}
           <p class="ipdp__tagline">
             Price in Kenya · {currentStorage ? `${currentStorage.storage} ` : "from "}{formatKesSeo(currentStorage ? (wantExUk ? prices[selectedIdx]?.exUkKes ?? firstPrice.kes : firstPrice.kes) : seo.fromKes)}
           </p>
+          {pricesUpdatedLabel ? <p class="ipdp__updated">Prices updated: <time datetime={pricesUpdatedIso.slice(0, 10)}>{pricesUpdatedLabel}</time></p> : null}
           <div class="ipdp__field">
             <p class="ipdp__label">Storage</p>
             <div class="ipdp__storage">
@@ -535,11 +568,13 @@ if (seo) {
           <span class="ipdp__pill ipdp__pill--muted">{model.year}</span>
         </div>
         <h1>{pageH1}</h1>
+          {pageSubtitle && pageSubtitle !== pageH1 ? <p class="ipdp__subtitle">{pageSubtitle}</p> : null}
         <StockChannelToggle channels={pageChannels} initial={wantUsed ? "used" : wantExUk ? "ex-uk" : "new"} />
         <p class="ipdp__tagline">
           Price in Kenya · {currentStorage ? `${currentStorage.storage} ` : "from "}{formatKesSeo(currentStorage ? (wantExUk ? prices[selectedIdx]?.exUkKes ?? firstPrice.kes : firstPrice.kes) : seo.fromKes)}
           {model?.tagline ? ` · ${model.tagline}` : ""}
         </p>
+        {pricesUpdatedLabel ? <p class="ipdp__updated">Prices updated: <time datetime={pricesUpdatedIso.slice(0, 10)}>{pricesUpdatedLabel}</time></p> : null}
 
         <div class="ipdp__field ipdp__field--colour">
           <p class="ipdp__label">
@@ -1383,6 +1418,18 @@ if (seo) {
     letter-spacing: -0.035em;
   }
 
+  .ipdp__subtitle {
+    margin: -0.25rem 0 0.5rem;
+    font-size: var(--text-lg, 1.125rem);
+    font-weight: var(--font-weight-medium, 500);
+  }
+
+  .ipdp__updated {
+    margin: -1rem 0 1.25rem;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--color-fg-muted);
+  }
+
   .ipdp__tagline {
     margin: 0 0 1.5rem;
     color: var(--color-fg-muted);
@@ -1921,6 +1968,9 @@ if (seo) {
       order: 1;
       margin-bottom: 0.25rem;
     }
+    .ipdp__buy > .ipdp__subtitle {
+      order: 1;
+    }
     .ipdp__buy > .ipdp__price-block {
       order: 2;
     }
@@ -1944,6 +1994,10 @@ if (seo) {
     }
     .ipdp__buy > .ipdp__tagline {
       order: 9;
+    }
+    .ipdp__buy > .ipdp__updated {
+      order: 9;
+      margin-top: 0;
     }
   }
 </style>

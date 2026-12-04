@@ -1,3 +1,4 @@
+import { isIndexedCompare } from "../lib/iphone/seo/compare-index";
 import type { APIRoute } from "astro";
 import { site } from "../lib/site";
 import { homeCategories } from "../lib/home";
@@ -9,6 +10,7 @@ import { listSeoModels, listSeriesHubs, getSeoModel, getSeoModelByName, storageP
 import { withLiveSeoPrices } from "../lib/iphone/seo/live";
 import { defaultPricedCatalog, iphoneLiveId, isShownOnWebsite, livePricedCatalog } from "../lib/pricing/live";
 import { caseProducts, keyboards, mice, pencils, powerProducts, trackpads } from "../lib/accessories";
+import { LEGACY_LINKS } from "../lib/seo/link-hygiene";
 
 const staticPaths = [
   "/",
@@ -99,7 +101,7 @@ export const GET: APIRoute = async () => {
       if (changed) lastmod.set(loc, changed);
     }
     for (const c of m.compareWith) {
-      if (c.split("-vs-").every((id) => getSeoModel(id) && iphoneListed(id))) urls.add(abs(`/iphone/compare/${c}`));
+      if (isIndexedCompare(c) && c.split("-vs-").every((id) => getSeoModel(id) && iphoneListed(id))) urls.add(abs(`/iphone/compare/${c}`));
     }
   }
   for (const s of listSeriesHubs()) {
@@ -137,7 +139,9 @@ export const GET: APIRoute = async () => {
   // /shop/<category>/<item> pages (and their specs) point Google at the model
   // pages, so only the model pages are listed. Shop category lists stay.
   for (const loc of [...urls]) {
-    if (/^\/shop\/[^/]+\/.+/.test(new URL(loc).pathname) || loc.includes("?")) urls.delete(loc);
+    const path = new URL(loc).pathname;
+    // Old /shop/ addresses that point at (or redirect to) another page are never listed.
+    if (/^\/shop\/[^/]+\/.+/.test(path) || loc.includes("?") || LEGACY_LINKS[path]) urls.delete(loc);
   }
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

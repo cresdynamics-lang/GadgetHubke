@@ -12,7 +12,7 @@ import IphoneCard from "../../components/iphone/IphoneCard.astro";
 import IphoneQuiz from "../../components/iphone/IphoneQuiz.astro";
 import CategoryFilters from "../../components/CategoryFilters.astro";
 import ProductCard from "../../components/ProductCard.astro";
-import { filterColours, listingRows } from "../../lib/listing-offers";
+import { filterColours, listingRows, isListedForSale, listedFromKes } from "../../lib/listing-offers";
 import {
   models,
   getImage,
@@ -95,6 +95,11 @@ const iphoneHubProducts = listSeoModels()
     return live ? { ...live, name: m.name, href: `/iphone/${m.id}` } : undefined;
   })
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
+// Exact-anchor link to every iPhone price page that is on sale, with its live from-price.
+const priceLinks = listSeoModels()
+  .map((m) => ({ m, live: liveById.get(iphoneLiveId(m.id)) }))
+  .filter(({ live }) => live && isListedForSale(live) && listedFromKes(live) > 0)
+  .map(({ m, live }) => ({ name: m.name, href: `/iphone/${m.id}`, fromKes: listedFromKes(live!) }));
 const hubSeo = buildCategorySeo({ label: "iPhone", path: "/iphone", products: iphoneHubProducts });
 const hubFrom = formatKesSeoHub(hubSeo.fromKes);
 ---
@@ -128,8 +133,14 @@ const hubFrom = formatKesSeoHub(hubSeo.fromKes);
         <span>iPhone</span>
       </nav>
       <header class="ishop__intro">
-        <h1 class="ishop__page-title">Shop iPhone in Kenya</h1>
-        <p class="ishop__pricelist"><a href="/iphone-prices-kenya">See every iPhone price in Kenya, by storage →</a></p>
+        <h1 class="ishop__page-title">iPhone Price in Kenya</h1>
+        <p class="ishop__lede">
+          Every iPhone we sell in Nairobi, from {hubFrom}: the new iPhone 18 Pro, 18 Pro Max and Duo with a
+          {site.warranty.years}-year warranty, and Ex-UK iPhone 17, 16 and older. Prices are live and change with stock.
+          Pay by M-Pesa or card, spread it with Lipa Mdogo Mdogo, trade in your old phone, and collect from our shop
+          opposite the Hilton in Nairobi CBD or get it delivered across Kenya.
+        </p>
+        <p class="ishop__pricelist"><a href="/iphone-prices-kenya">iPhone price list in Kenya, every model by storage →</a></p>
       </header>
 
       <div class="ishop__chips" data-filter-family role="group" aria-label="Filter by generation">
@@ -236,6 +247,20 @@ const hubFrom = formatKesSeoHub(hubSeo.fromKes);
       </ul>
       <p class="ishop__none" data-none hidden>No models match those filters.</p>
       <p class="ishop__disclaimer">{iphoneConfig.samplePriceDisclaimer}</p>
+
+      {priceLinks.length ? (
+        <nav class="ishop__models" aria-labelledby="ishop-models-h">
+          <h2 id="ishop-models-h">iPhone prices in Kenya by model</h2>
+          <ul>
+            {priceLinks.map((l) => (
+              <li>
+                <a href={l.href}>{l.name} price in Kenya</a>
+                <span>from {formatKesSeoHub(l.fromKes)}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </div>
   </section>
 
@@ -521,6 +546,47 @@ const hubFrom = formatKesSeoHub(hubSeo.fromKes);
     letter-spacing: -0.035em;
     margin: 0 0 var(--space-3);
     font-weight: 700;
+  }
+
+  .ishop__lede {
+    max-width: 46rem;
+    margin: 0 0 var(--space-3);
+    color: var(--color-fg-muted);
+    line-height: 1.55;
+  }
+
+  .ishop__models {
+    margin-top: var(--space-10, 2.5rem);
+    padding-top: var(--space-6, 1.5rem);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .ishop__models h2 {
+    font-size: var(--text-xl, 1.25rem);
+    margin: 0 0 var(--space-4);
+  }
+
+  .ishop__models ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .ishop__models li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+
+  .ishop__models span {
+    color: var(--color-fg-muted);
+    white-space: nowrap;
   }
 
   .ishop__intro p {

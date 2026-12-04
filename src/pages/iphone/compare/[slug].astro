@@ -7,6 +7,7 @@ import { getSeoModel, formatKesSeo } from "../../../lib/iphone/seo";
 import { withLiveSeoPrices } from "../../../lib/iphone/seo/live";
 import { livePricedProduct, iphoneLiveId } from "../../../lib/pricing/live";
 import { isListedForSale } from "../../../lib/listing-offers";
+import { isIndexedCompare } from "../../../lib/iphone/seo/compare-index";
 
 export const prerender = false;
 
@@ -26,6 +27,8 @@ const leftLive = await livePricedProduct(iphoneLiveId(leftDefault.id));
 const rightLive = await livePricedProduct(iphoneLiveId(rightDefault.id));
 // Stay out of search when either phone is off the live list.
 const offList = [leftLive, rightLive].some((p) => p && !isListedForSale(p));
+// Low-demand pairs stay out of search; shoppers can still open them.
+const noindex = offList || !isIndexedCompare(slug || "");
 const left = withLiveSeoPrices(leftDefault, leftLive);
 const right = withLiveSeoPrices(rightDefault, rightLive);
 
@@ -50,7 +53,7 @@ const which =
       : `Choose the ${right.name} if you want the lower starting price (${formatKesSeo(right.fromKes)}). Choose the ${left.name} if you want what it adds for ${formatKesSeo(left.fromKes)}.`;
 ---
 
-<BaseLayout title={title} description={description} noindex={offList}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <article class="compare container">
     <nav aria-label="Breadcrumb" class="compare__crumbs">
       <a href="/">Home</a> / <a href="/iphone">iPhone</a> / <span>{left.name} vs {right.name}</span>

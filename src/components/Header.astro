@@ -76,7 +76,7 @@ const accessoryLinks = [
 ].filter((link) => link.show);
 ---
 
-<header class="site-header" data-site-header>
+<header class="site-header" data-site-header data-nosnippet>
   <div class="site-header__bar">
     <Brand />
 
@@ -242,7 +242,7 @@ const accessoryLinks = [
     </div>
   </div>
 
-  <div id="mobile-nav" class="mobile-nav" data-mobile-nav hidden>
+  <div id="mobile-nav" class="mobile-nav" data-mobile-nav hidden data-nosnippet>
     <div class="mobile-nav__top">
       <p>Menu</p>
       <button type="button" data-mobile-close aria-label="Close menu">Close</button>
@@ -293,6 +293,7 @@ const accessoryLinks = [
                   </li>
                 ))
               }
+              <li><a href="/iphone-prices-kenya">iPhone price list (all models)</a></li>
           </ul>
         </li>
         <li class="mobile-nav__item" data-mobile-cat>
@@ -328,7 +329,7 @@ const accessoryLinks = [
                   ))}
                 </ul>
               </li>
-              <li><a href="/mac/shop?need=everyday">Shop by need</a></li>
+              <li><a href="/mac/shop">Shop by need</a></li>
               <li><a href="/mac/compare">Compare</a></li>
               <li><a href="/trade-in">Trade-In</a></li>
               <li><a href="/accessories">Accessories</a></li>
@@ -393,8 +394,8 @@ const accessoryLinks = [
                   ))}
                 </ul>
               </li>
-              <li><a href="/ipad/shop?need=drawing">Pencil and keyboards</a></li>
-              <li><a href="/ipad/shop?need=school">Shop by need</a></li>
+              <li><a href="/accessories">Pencil and keyboards</a></li>
+              <li><a href="/ipad/shop">Shop by need</a></li>
               <li><a href="/ipad/compare">Compare</a></li>
               <li><a href="/trade-in">Trade-In</a></li>
           </ul>
@@ -445,8 +446,8 @@ const accessoryLinks = [
                   ))}
                 </ul>
               </li>
-              <li><a href="/watch/shop?band=sport-band">Bands</a></li>
-              <li><a href="/watch/shop?need=fitness">Shop by need</a></li>
+              <li><a href="/watch/shop">Bands</a></li>
+              <li><a href="/watch/shop">Shop by need</a></li>
               <li><a href="/watch/compare">Compare</a></li>
               <li><a href="/trade-in">Trade-In</a></li>
           </ul>
@@ -497,7 +498,7 @@ const accessoryLinks = [
                   ))}
                 </ul>
               </li>
-              <li><a href="/airpods/shop?need=commute">Shop by need</a></li>
+              <li><a href="/airpods/shop">Shop by need</a></li>
               <li><a href="/airpods/compare">Compare</a></li>
               <li><a href="/trade-in">Trade-In</a></li>
           </ul>
@@ -549,7 +550,7 @@ const accessoryLinks = [
                   ))}
                 </ul>
               </li>
-              <li><a href="/tv-home/shop?need=movies">Shop by need</a></li>
+              <li><a href="/tv-home/shop">Shop by need</a></li>
               <li><a href="/tv-home/compare">Compare</a></li>
           </ul>
         </li>

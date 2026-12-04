@@ -28,7 +28,7 @@ test("meta descriptions and titles stay within limits", () => {
     const words = ed.intro(ctx).split(/\s+/).length;
     assert.ok(words >= 55 && words <= 95, `${id} intro ${words} words`);
     const body = ed.sections(ctx).flatMap((s) => [...s.paragraphs, ...(s.list ?? [])]).join(" ").split(/\s+/).length;
-    assert.ok(body >= 400 && body <= 900, `${id} description ${body} words`);
+    assert.ok(body >= 400 && body <= 1000, `${id} description ${body} words`);
     for (const s of Object.values(ed.storages)) {
       assert.ok(s.title.length <= 60, s.title);
       assert.ok(s.metaDescription(ctx).length <= 155, s.metaDescription(ctx));

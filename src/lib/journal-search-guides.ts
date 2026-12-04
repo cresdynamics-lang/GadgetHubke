@@ -90,6 +90,7 @@ export const journalSearchGuidePosts: JournalPost[] = [
     ...base,
     id: "j-best-iphone-kenya",
     slug: "best-iphone-to-buy-in-kenya",
+    updatedAt: "2026-12-04T08:00:00.000Z",
     title:
       "Best iPhone to Buy in Kenya 2026 by Budget: Best iPhone Under 50k, Under 100k, Under 150k and the Best iPhone Overall in Nairobi",
     seoTitle:
@@ -269,6 +270,7 @@ export const journalSearchGuidePosts: JournalPost[] = [
     ...base,
     id: "j-best-ipad-students-kenya",
     slug: "best-ipad-for-students-in-kenya",
+    updatedAt: "2026-12-04T08:00:00.000Z",
     title:
       "Best iPad for Students in Kenya 2026: Best iPad for University, Note-Taking, Online Classes and Drawing, with iPad and Apple Pencil Prices in Nairobi",
     seoTitle:
